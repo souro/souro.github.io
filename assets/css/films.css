@@ -20,13 +20,18 @@
   --f-c4: var(--film-c4, #3F4F9E);
   --f-c5: var(--film-c5, #7a4a8c);
   --f-c6: var(--film-c6, #5d7a2a);
-  --f-font: var(--font-sans, "Inter", system-ui, sans-serif);
-  --f-display: var(--font-display, Georgia, serif);
-  --f-mono: var(--font-mono, ui-monospace, "JetBrains Mono", monospace);
+  /* The pictures are laid out for these exact typefaces (several labels are measured),
+     so they are fixed here and do NOT follow the page fonts. Keep these families in the
+     page's font <link>. The player chrome (caption, buttons, time) follows the page. */
+  --f-font: "Anek Latin", "Anek Bangla", "Anek Devanagari", system-ui, sans-serif;
+  --f-display: "Newsreader", "Tiro Bangla", "Tiro Devanagari Hindi", Georgia, serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --f-ui: var(--font-sans, "Anek Latin", system-ui, sans-serif);
+  --f-ui-mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
   margin: 0;
   display: block;
   color: var(--f-ink);
-  font-family: var(--f-font);
+  font-family: var(--f-ui);
 }
 [data-theme="dark"] .film {
   --f-bg: var(--film-bg, #1D1A16);
@@ -65,7 +70,7 @@
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 18px 10px 14px; border-radius: 999px; border: 0;
   background: var(--f-ink); color: var(--f-bg);
-  font: 600 14px/1 var(--f-font); letter-spacing: .01em;
+  font: 600 14px/1 var(--f-ui); letter-spacing: .01em;
   cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.22);
   transition: transform .2s ease, opacity .2s ease;
 }
@@ -81,11 +86,11 @@
 .film-caption {
   display: flex; gap: 12px; align-items: baseline;
   min-height: 3.1em; margin: 14px 2px 8px;
-  font: 500 clamp(15px, 1.5vw, 17px)/1.45 var(--f-font);
+  font: 500 clamp(15px, 1.5vw, 17px)/1.45 var(--f-ui);
   color: var(--f-ink);
 }
 .film-beat-no {
-  flex: none; font: 500 12px/1 var(--f-mono); letter-spacing: .06em;
+  flex: none; font: 500 12px/1 var(--f-ui-mono); letter-spacing: .06em;
   color: var(--f-muted); min-width: 2.4em;
 }
 .film-beat-no:empty { display: none; }
@@ -102,7 +107,7 @@
 .film-btn:focus-visible, .film-bigplay:focus-visible, .film-scrub:focus-visible { outline: 2px solid var(--f-accent2); outline-offset: 2px; }
 .film-toggle { background: var(--f-ink); color: var(--f-bg); border-color: var(--f-ink); }
 .film-toggle:hover { background: var(--f-ink); opacity: .85; }
-.film-time { flex: none; font: 500 12px/1 var(--f-mono); color: var(--f-muted); min-width: 6.4em; text-align: right; font-variant-numeric: tabular-nums; }
+.film-time { flex: none; font: 500 12px/1 var(--f-ui-mono); color: var(--f-muted); min-width: 6.4em; text-align: right; font-variant-numeric: tabular-nums; }
 
 .film-track { position: relative; flex: 1 1 auto; height: 36px; display: flex; align-items: center; min-width: 60px; }
 .film-scrub {

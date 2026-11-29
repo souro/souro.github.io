@@ -3,15 +3,17 @@
 
      1. helpers
      2. theme toggle
-     3. running head: scrolled state, scrollspy, contents page
-     4. reveal on scroll, print, dispatches, Table 1 counters
-     5. THE REGISTER: word-level diff edit, dial, readout, judge
-     6. honorific line, greeting
-     7. profile-views counter
-     8. atlas (jsVectorMap, loaded only when needed)
-     9. footer bits
+     3. navigation bar: scrolled state, current section, folded targets
+     4. phone menu
+     5. fade-in on scroll, stat counters
+     6. greeting
+     7. research showcase (tabs and deep links)
+     8. one sentence, five voices (word-level edit)
+     9. world map (jsVectorMap, loaded only when needed)
+    10. print, footer
 
-   Film autoplay lives in assets/js/films/player.js.
+   The research animations live in assets/js/films/, the tea cup
+   and the door game in assets/js/delights.js.
 
    Everything here is an enhancement: the page reads fine without it.
    ============================================================ */
@@ -23,19 +25,14 @@
   /* ── 1. helpers ────────────────────────────────────────── */
   var doc = document;
   var root = doc.documentElement;
-  /* On a slow connection the head script may have given up waiting and removed the "js" class
-     (which hides the dial, the films and the menu button). This file is here now: put it back. */
+  /* On a slow connection the head script may have given up waiting and removed the "js" class.
+     This file is here now: put it back. */
   root.classList.add("js");
   var reduceMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(reduceMq && reduceMq.matches); }
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
-  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function param(name) {
-    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(window.location.search);
-    return m ? decodeURIComponent(m[1]) : null;
-  }
   /* run each part on its own, so one failure never takes the rest down */
   function part(name, fn) {
     try { fn(); } catch (err) { if (window.console && console.error) console.error("[site] " + name + ":", err); }
@@ -49,46 +46,41 @@
   part("theme", function () {
     var btn = doc.getElementById("themeToggle");
     if (!btn) return;
-    function label() {                       /* the name says what a press will do; no pressed state on top of it */
-      var dark = root.getAttribute("data-theme") === "dark";
-      btn.setAttribute("aria-label", dark ? "Switch to the day theme" : "Switch to the night theme");
-    }
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       store("theme", next);
-      label();
     });
-    label();
   });
 
-  /* ── 3. running head ───────────────────────────────────── */
+  /* ── 3. navigation bar ─────────────────────────────────── */
   part("nav", function () {
     var nav = doc.getElementById("nav");
     function onScroll() {
       var y = window.pageYOffset || root.scrollTop || 0;
-      if (nav) nav.classList.toggle("scrolled", y > 8);
+      if (nav) nav.classList.toggle("is-scrolled", y > 8);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    /* scrollspy: underline the section being read. Every section is watched, so a section that has
-       no link of its own (the cover, Honours, Dispatches, Writing) clears the underline instead of
-       leaving it on the last one that had. */
-    var links = $$('.rh-links a[href^="#"]');
+    /* mark the link of the section being read. Every section is watched; a section may name the link
+       it belongs to with data-nav="#id" (Education counts as Experience, Travels as Beyond work), and a
+       section with no link of its own clears the mark. */
+    var links = $$('.nav-links a[href^="#"]');
     var sections = $$("main > section");
     if (links.length && sections.length && "IntersectionObserver" in window) {
       var spy = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (!en.isIntersecting) return;
+          var target = en.target.getAttribute("data-nav") || (en.target.id ? "#" + en.target.id : "");
           links.forEach(function (a) {
-            var on = !!en.target.id && a.getAttribute("href") === "#" + en.target.id;
-            a.classList.toggle("active", on);
+            var on = !!target && a.getAttribute("href") === target;
+            a.classList.toggle("is-current", on);
             if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
           });
         });
       }, { rootMargin: "-40% 0px -55% 0px", threshold: 0 });
-      sections.forEach(function (t) { spy.observe(t); });
+      sections.forEach(function (s) { spy.observe(s); });
     }
 
     /* an in-page link into a closed <details> opens it first */
@@ -105,45 +97,44 @@
     openTarget(window.location.hash);
   });
 
-  part("contents", function () {
-    var burger = doc.getElementById("navBurger");
-    var menu = doc.getElementById("mobileMenu");
-    var close = doc.getElementById("mobileClose");
-    if (!burger || !menu) return;
+  /* ── 4. phone menu ─────────────────────────────────────── */
+  part("menu", function () {
+    var opener = doc.getElementById("menuOpen");
+    var menu = doc.getElementById("menu");
+    var closer = doc.getElementById("menuClose");
+    if (!opener || !menu) return;
     function isOpen() { return !menu.hidden; }
     function open() {
       menu.hidden = false;
       doc.body.classList.add("menu-open");
-      burger.setAttribute("aria-expanded", "true");
-      doc.dispatchEvent(new CustomEvent("souro:layout"));
-      if (close) close.focus({ preventScroll: true });
+      opener.setAttribute("aria-expanded", "true");
+      if (closer) closer.focus({ preventScroll: true });
     }
     function shut(refocus) {
       if (!isOpen()) return;
       menu.hidden = true;
       doc.body.classList.remove("menu-open");
-      burger.setAttribute("aria-expanded", "false");
-      /* preventScroll: the button sits in the sticky head, inside the scroll-padding band, and a plain
-         focus() would scroll the page up to "reveal" it */
-      if (refocus) burger.focus({ preventScroll: true });
+      opener.setAttribute("aria-expanded", "false");
+      /* preventScroll: the button sits in the sticky bar, and a plain focus() would scroll the page up to "reveal" it */
+      if (refocus) opener.focus({ preventScroll: true });
     }
-    burger.addEventListener("click", open);
-    if (close) close.addEventListener("click", function () { shut(true); });
+    opener.addEventListener("click", open);
+    if (closer) closer.addEventListener("click", function () { shut(true); });
     $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { shut(false); }); });
     doc.addEventListener("keydown", function (e) {
       if (!isOpen()) return;
       if (e.key === "Escape") { shut(true); return; }
-      if (e.key !== "Tab") return;                       /* keep focus inside the contents page */
-      var f = $$("a[href], button, input:checked", menu);
+      if (e.key !== "Tab") return;                       /* keep focus inside the menu */
+      var f = $$("a[href], button", menu);
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    window.addEventListener("resize", function () { if (window.innerWidth >= 900) shut(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth > 1023) shut(false); });
   });
 
-  /* ── 4. reveal on scroll, counters ─────────────────────── */
+  /* ── 5. fade-in on scroll, stat counters ───────────────── */
   part("reveal", function () {
     var els = $$(".reveal");
     if (reduced() || !("IntersectionObserver" in window)) {
@@ -154,45 +145,13 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, { threshold: 0.06, rootMargin: "0px 0px -5% 0px" });
+    }, { threshold: 0.05, rootMargin: "0px 0px -6% 0px" });
     els.forEach(function (el) { io.observe(el); });
-  });
-
-  /* the offprint: nothing hidden, nothing folded, every film on its poster frame */
-  part("print", function () {
-    window.addEventListener("beforeprint", function () {
-      $$(".reveal").forEach(function (el) { el.classList.add("in"); });
-      $$("details").forEach(function (d) {
-        if (d.__wasOpen === undefined) d.__wasOpen = d.open;
-        d.open = true;
-      });
-      var films = window.SouroFilm && window.SouroFilm.players;
-      if (films) films.forEach(function (p) { if (p.renderFn) { p.stop(); p.showPoster(); } });
-    });
-    window.addEventListener("afterprint", function () {
-      $$("details").forEach(function (d) {
-        if (d.__wasOpen === undefined) return;
-        d.open = d.__wasOpen;
-        d.__wasOpen = undefined;
-      });
-    });
-  });
-
-  /* dispatches: a year is printed once, then implied (the stylesheet hides the ones marked here) */
-  part("dispatches", function () {
-    $$(".log").forEach(function (list) {
-      var last = null;
-      $$(".log-date", list).forEach(function (date) {
-        var year = date.textContent.replace(/\s+/g, "");
-        if (year && year === last && date.parentNode) date.parentNode.classList.add("rep");
-        last = year;
-      });
-    });
   });
 
   part("counters", function () {
     var counters = $$("[data-count]");
-    if (!counters.length) return;
+    if (!counters.length || !("IntersectionObserver" in window)) return;   /* the numbers are already in the HTML */
     function run(el) {
       var target = parseInt(el.getAttribute("data-count"), 10) || 0;
       if (reduced()) { el.textContent = target; return; }
@@ -205,7 +164,6 @@
       }
       requestAnimationFrame(step);
     }
-    if (!("IntersectionObserver" in window)) return;   /* the numbers are already in the HTML */
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
@@ -214,9 +172,159 @@
     counters.forEach(function (el) { io.observe(el); });
   });
 
-  /* ── 5. THE REGISTER ───────────────────────────────────── */
+  /* ── 6. greeting: starts on the first word, changes every three seconds ─── */
+  part("greeting", function () {
+    var word = doc.getElementById("greetWord");
+    if (!word || reduced()) return;                       /* reduced motion: the first greeting stays */
+    var list;
+    try { list = JSON.parse(word.getAttribute("data-greetings")); } catch (e) { return; }
+    if (!list || list.length < 2) return;
+    var i = 0;
+    list.forEach(function (g, k) { if (g[1] === word.textContent) i = k; });
+    var visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+      }).observe(word);
+    }
+    window.setInterval(function () {
+      if (!visible || doc.hidden || reduced()) return;
+      word.classList.add("is-out");
+      window.setTimeout(function () {
+        i = (i + 1) % list.length;
+        word.setAttribute("lang", list[i][0]);
+        word.textContent = list[i][1];
+        word.classList.remove("is-out");
+      }, 300);
+    }, 3000);
+  });
 
-  /* 5a. word-level diff (longest common subsequence on lower-cased, punctuation-stripped words) */
+  /* ── 7. research showcase: five tabs, one panel ────────── */
+  part("showcase", function () {
+    var show = $("[data-show]");
+    if (!show) return;
+    var tabs = $$('[role="tab"]', show);
+    var panels = tabs.map(function (t) { return doc.getElementById(t.getAttribute("aria-controls")); });
+    if (!tabs.length || panels.some(function (p) { return !p; })) return;
+    var current = 0;
+
+    /* on a phone the tabs are one row that scrolls sideways: keep the chosen one in view.
+       Only the row moves; the page does not. */
+    function keepInRow(tab) {
+      var row = tab.parentNode;
+      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+      var left = tab.offsetLeft - 24, right = tab.offsetLeft + tab.offsetWidth + 24;
+      var to = row.scrollLeft;
+      if (left < row.scrollLeft) to = left;
+      else if (right > row.scrollLeft + row.clientWidth) to = right - row.clientWidth;
+      if (to === row.scrollLeft) return;
+      if (row.scrollTo) row.scrollTo({ left: to, behavior: reduced() ? "auto" : "smooth" }); else row.scrollLeft = to;
+    }
+
+    function select(i, focus) {
+      current = i;
+      tabs.forEach(function (tab, k) {
+        var on = k === i;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        panels[k].classList.toggle("is-active", on);
+        panels[k].hidden = !on;        /* a hidden panel is "not on screen" for its film, so it rests on its poster */
+      });
+      keepInRow(tabs[i]);
+      /* preventScroll: moving the focus must never move the page */
+      if (focus) tabs[i].focus({ preventScroll: true });
+    }
+
+    /* the chosen project goes into the address bar (#plate-...), so it can be copied or reloaded.
+       replaceState changes the address without scrolling and without adding a step to the history. */
+    function setHash(i) {
+      try { history.replaceState(null, "", "#" + panels[i].id); } catch (err) {}
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { select(i, false); setHash(i); });
+      tab.addEventListener("keydown", function (e) {
+        var next = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        select(next, true);
+        setHash(next);
+      });
+    });
+
+    /* deep links (#plate-geometry and the rest) pick the matching tab and bring the showcase into view */
+    function indexOfHash(hash) {
+      var id = (hash || "").replace(/^#/, "");
+      for (var k = 0; k < panels.length; k++) if (panels[k].id === id) return k;
+      return -1;
+    }
+    /* The showcase fades up when it is first seen, and until then it sits 14px low. Before scrolling to it,
+       put it in its final place at once, so that the scroll ends exactly where it should. */
+    function settle() {
+      if (!show.classList.contains("reveal") || show.classList.contains("in")) return;
+      show.style.transition = "none";
+      show.classList.add("in");
+      void show.offsetWidth;
+      show.style.transition = "";
+    }
+    function go(i, focus) {
+      select(i, focus);
+      settle();
+      show.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+    }
+    /* an "Animation" link elsewhere on the page: pick the tab, scroll to the showcase, and hand the
+       keyboard focus to the chosen tab, so that the next key press continues from there */
+    doc.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#plate-"]') : null;
+      if (!a) return;
+      var i = indexOfHash(a.getAttribute("href"));
+      if (i < 0) return;
+      e.preventDefault();
+      go(i, true);
+      setHash(i);
+    });
+    window.addEventListener("hashchange", function () {
+      var i = indexOfHash(window.location.hash);
+      if (i >= 0) go(i, false);
+    });
+
+    /* side by side (wide screens) every panel gets the height of the tallest one, so switching tabs
+       moves nothing below the showcase. Measuring un-hides a panel for an instant, within one frame. */
+    function reserveHeight() {
+      show.style.removeProperty("--panel-h");
+      if (window.innerWidth <= 900) return;              /* stacked layout: let each panel be its own height */
+      var tallest = 0;
+      panels.forEach(function (p, k) {
+        var on = k === current;
+        if (!on) { p.hidden = false; p.classList.add("is-active"); }
+        tallest = Math.max(tallest, p.offsetHeight);
+        if (!on) { p.classList.remove("is-active"); p.hidden = true; }
+      });
+      if (tallest) show.style.setProperty("--panel-h", Math.ceil(tallest) + "px");
+    }
+
+    var first = indexOfHash(window.location.hash);
+    select(first >= 0 ? first : current, false);
+    reserveHeight();
+    window.addEventListener("resize", debounce(reserveHeight, 150));
+    window.addEventListener("load", reserveHeight);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(reserveHeight);
+    if (first >= 0) {
+      /* the browser cannot scroll to a panel that was hidden when the page opened: do it here,
+         and once more when images and fonts have settled */
+      var jump = function () { settle(); show.scrollIntoView({ behavior: "auto", block: "start" }); };
+      jump();
+      window.addEventListener("load", jump);
+    }
+  });
+
+  /* ── 8. one sentence, five voices ──────────────────────── */
+
+  /* 8a. word-level diff (longest common subsequence on lower-cased, punctuation-stripped words) */
   var STRIP;
   try { STRIP = new RegExp("[^\\p{L}\\p{N}\\p{M}]+", "gu"); }
   catch (e) { STRIP = /[\s.,;:!?'"()\[\]‘’“”–\-]+/g; }
@@ -246,22 +354,15 @@
     while (i < n) dels.push({ t: "del", w: a[i++] });
     while (j < m) inss.push({ t: "ins", w: b[j++] });
     flush();
-    return { ops: ops, kept: dp[0][0], from: n, to: m };
+    return { ops: ops };
   }
 
-  /* 5b. the edit animation. One element, one target sentence. Safe to call at any moment:
+  /* 8b. the edit animation. One element, one target sentence. Safe to call at any moment:
          a running edit is cancelled and the element is rebuilt from the last target, so it
-         always ends as one clean sentence.
-
-         Two ways of playing it:
-         - a visitor turned a dial: struck words close up and new words open, so the surviving words
-           slide. All of that sliding is over within half a second of the turn (T_STRIKE + T_CLOSE +
-           T_OPEN, paired with the durations in main.css), which is the window in which browsers treat
-           movement as the visitor's own doing and not as the page jumping about.
-         - opts.still (the demonstration edit, which nobody asked for): nothing changes width. The
-           struck words fade where they stand, then the sentence is set again in one step. */
+         always ends as one clean sentence. Struck words close up and new words open, so the
+         surviving words slide; all of that is over within half a second of the choice
+         (T_STRIKE + T_CLOSE + T_OPEN, paired with the durations in main.css). */
   var T_STRIKE = 140, T_CLOSE = 160, T_OPEN = 170, T_HOLD = 1200, T_FADE = 750;
-  var T_STILL_STRIKE = 420, T_STILL_DIP = 210;
 
   function stateOf(el) {
     if (!el.__edit) el.__edit = { text: words(el.textContent).join(" "), timers: [], lang: undefined };
@@ -281,70 +382,25 @@
     to = words(to).join(" ");
     st.text = to;
     st.lang = opts.lang;
-    var d = diff(words(from), words(to));
-    d.changed = from !== to;
+    var changed = from !== to;
 
-    if (!d.changed || opts.instant || reduced() || doc.hidden) {
+    if (!changed || opts.instant || reduced() || doc.hidden) {
       applyLang(el, opts.lang);
       el.textContent = to;
-      return d;
+      return changed;
     }
 
     function later(ms, fn) { st.timers.push(setTimeout(fn, ms)); }
 
-    if (opts.still) {
-      /* the old sentence as it stands: the words that go are struck, nothing moves */
-      var oldWords = d.ops.filter(function (op) { return op.t !== "ins"; });
-      var newWords = d.ops.filter(function (op) { return op.t !== "del"; });
-      var before = doc.createDocumentFragment(), struck = [], standing = [];
-      oldWords.forEach(function (op, k) {
-        var s = doc.createElement("span");
-        s.className = "rw still " + op.t;
-        s.textContent = op.w + (k < oldWords.length - 1 ? " " : "");
-        if (op.t === "del") { s.setAttribute("aria-hidden", "true"); struck.push(s); }
-        standing.push(s);
-        before.appendChild(s);
-      });
-      el.textContent = "";
-      el.appendChild(before);
-      void el.offsetWidth;
-      struck.forEach(function (s) { s.classList.add("go"); });
-      later(T_STILL_STRIKE, function () {                     /* the struck words fade, the rest dims */
-        standing.forEach(function (s) { s.classList.add("dip"); });
-      });
-      var fresh = [];
-      later(T_STILL_STRIKE + T_STILL_DIP, function () {       /* the sentence is set again, in one step */
-        var after = doc.createDocumentFragment(), was = "";
-        newWords.forEach(function (op, k) {
-          var s = doc.createElement("span");
-          s.className = "rw still fresh " + op.t + (op.t === "ins" && was !== "ins" ? " first" : "");
-          s.textContent = op.w + (k < newWords.length - 1 ? " " : "");
-          was = op.t;
-          fresh.push(s);
-          after.appendChild(s);
-        });
-        applyLang(el, opts.lang);
-        el.textContent = "";
-        el.appendChild(after);
-        void el.offsetWidth;
-        fresh.forEach(function (s) { s.classList.remove("fresh"); });
-      });
-      later(T_STILL_STRIKE + T_STILL_DIP + T_HOLD, function () {
-        fresh.forEach(function (s) { if (s.classList.contains("ins")) s.classList.add("settle"); });
-      });
-      later(T_STILL_STRIKE + T_STILL_DIP + T_HOLD + T_FADE, function () { el.textContent = to; st.timers = []; });
-      return d;
-    }
-
-    var dels = [], inss = [], prev = "";
+    var d = diff(words(from), words(to));
+    var dels = [], inss = [];
     var frag = doc.createDocumentFragment();
     d.ops.forEach(function (op, k) {
       var s = doc.createElement("span");
       s.className = "rw " + op.t;
       s.textContent = op.w + (k < d.ops.length - 1 ? " " : "");
       if (op.t === "del") { s.setAttribute("aria-hidden", "true"); dels.push(s); }
-      if (op.t === "ins") { s.className += " pre" + (prev !== "ins" ? " first" : ""); inss.push(s); }
-      prev = op.t;
+      if (op.t === "ins") { s.className += " pre"; inss.push(s); }
       frag.appendChild(s);
     });
     el.textContent = "";
@@ -355,7 +411,7 @@
     var t3 = t2 + (inss.length ? T_OPEN : 0);
 
     if (dels.length) {
-      void el.offsetWidth;                                    /* 1. the pencil strikes the words that go */
+      void el.offsetWidth;                                    /* 1. the words that go are struck */
       dels.forEach(function (s) { s.classList.add("go"); });
       later(t1, function () {                                 /* 2. the struck words close up */
         var w = dels.map(function (s) { return s.getBoundingClientRect().width; });
@@ -364,7 +420,7 @@
         dels.forEach(function (s) { s.style.maxWidth = "0px"; });
       });
     }
-    later(t2, function () {                                   /* 3. the new words open up, in teal */
+    later(t2, function () {                                   /* 3. the new words open up, in the accent */
       dels.forEach(function (s) { if (s.parentNode) s.parentNode.removeChild(s); });
       applyLang(el, opts.lang);
       if (!inss.length) return;
@@ -377,29 +433,29 @@
     later(t3, function () {                                   /* 4. back to ordinary running text */
       inss.forEach(function (s) { s.classList.remove("pre", "go"); s.style.maxWidth = ""; });
     });
-    later(t3 + T_HOLD, function () {                          /* 5. the ink dries */
+    later(t3 + T_HOLD, function () {                          /* 5. the colour settles */
       inss.forEach(function (s) { s.classList.add("settle"); });
     });
     later(t3 + T_HOLD + T_FADE, function () { el.textContent = to; st.timers = []; });
-    return d;
+    return changed;
   }
 
-  /* 5c. reserve the tallest variant's height so nothing below ever moves */
+  /* 8c. reserve the tallest variant's height so nothing below ever moves */
   function reserve(el, variants) {
     if (!el.parentNode) return;
-    var width = el.parentNode.getBoundingClientRect().width;
+    var width = el.getBoundingClientRect().width;
     if (!width) return;
     var probe = el.cloneNode(false);
     probe.removeAttribute("id");
     probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;min-height:0;width:" + width + "px";
+    probe.style.cssText = "position:absolute;left:0;top:0;margin:0;visibility:hidden;pointer-events:none;min-height:0;max-width:none;width:" + width + "px";
     var holder = doc.createElement("div");
     holder.style.cssText = "position:absolute;left:0;top:0;width:" + width + "px;height:0;overflow:hidden";
     holder.appendChild(probe);
     el.parentNode.appendChild(holder);
     var h = 0;
     variants.forEach(function (v) {
-      if (v.lang) probe.setAttribute("lang", v.lang); else if (v.lang !== undefined) probe.removeAttribute("lang");
+      if (v.lang) probe.setAttribute("lang", v.lang); else probe.removeAttribute("lang");
       probe.textContent = v.text;
       h = Math.max(h, probe.getBoundingClientRect().height);
     });
@@ -407,239 +463,66 @@
     if (h) el.style.minHeight = Math.ceil(h) + "px";
   }
 
-  /* 5d. sliding thumbs for every dial on the page */
-  function placeThumb(dial) {
-    var input = $("input:checked", dial);
+  /* 8d. the sliding thumb of the five-way control */
+  function placeThumb(seg) {
+    var input = $("input:checked", seg);
     if (!input) return;
     var label = input.parentNode;
     if (!label.offsetWidth) return;                           /* hidden right now */
-    dial.style.setProperty("--tx", label.offsetLeft + "px");
-    dial.style.setProperty("--tw", label.offsetWidth + "px");
-    if (!dial.classList.contains("is-live")) {
-      dial.classList.add("is-live");
-      requestAnimationFrame(function () { requestAnimationFrame(function () { dial.classList.add("is-moving"); }); });
+    seg.style.setProperty("--tx", label.offsetLeft + "px");
+    seg.style.setProperty("--ty", label.offsetTop + "px");
+    seg.style.setProperty("--tw", label.offsetWidth + "px");
+    seg.style.setProperty("--th", label.offsetHeight + "px");
+    if (!seg.classList.contains("is-live")) {
+      seg.classList.add("is-live");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { seg.classList.add("is-moving"); }); });
     }
   }
-  function placeAllThumbs() { $$(".dial").forEach(placeThumb); }
 
-  part("register", function () {
-    var REGS = ["formal", "plain", "chai", "bn", "hi"];
-    var NAMES = { formal: "formal", plain: "plain", chai: "over chai", bn: "bengali", hi: "hindi" };
-    var regEls = $$(".reg");
-    var dials = $$("[data-dial]");
-    var hero = doc.getElementById("regHero");
-    var readout = doc.getElementById("regReadout");
-    var live = doc.getElementById("regLive");
-    var hint = doc.getElementById("dialHint");
-    var current = "formal";
-    var demoTimer = 0;
+  part("voices", function () {
+    var sentence = doc.getElementById("voiceSentence");
+    var seg = $("[data-voices]");
+    var live = doc.getElementById("voiceLive");
+    if (!sentence || !seg) return;
 
-    /* "chai" lives in data-over-chai: plain data-chai is the tea cup's mount attribute (delights.js) */
-    var ATTR = { formal: "data-formal", plain: "data-plain", chai: "data-over-chai", bn: "data-bn", hi: "data-hi" };
-    function variant(el, reg) {
-      var text = el.getAttribute(ATTR[reg]);
-      if (text) return { text: text, lang: (reg === "bn" || reg === "hi") ? reg : null };
-      return { text: el.getAttribute("data-formal") || stateOf(el).text, lang: null };
-    }
-    function variants(el) { return REGS.map(function (r) { return variant(el, r); }); }
-    function reserveAll() { regEls.forEach(function (el) { reserve(el, variants(el)); }); }
-
-    function setReadout(from, to, d) {
-      if (!readout) return;
-      if (from === to || !d) {
-        readout.innerHTML = "register: <b>" + NAMES[to] + "</b> <i>·</i> words " + words(stateOf(hero).text).length +
-          " <i>·</i> " + (to === "formal" ? "as first written" : "meaning: <b>stet</b>");
-        return;
-      }
-      readout.innerHTML = 'register: <span class="r-old">' + NAMES[from] + '</span> → <b class="r-new">' + NAMES[to] + "</b>" +
-        " <i>·</i> words " + d.from + " → " + d.to + " <i>·</i> kept " + d.kept + " <i>·</i> meaning: <b>stet</b>";
-    }
-
-    function setDials(reg) {
-      dials.forEach(function (dial) {
-        var input = $('input[value="' + reg + '"]', dial);
-        if (input) input.checked = true;
-        placeThumb(dial);
-      });
-    }
-
-    function choose(reg, opts) {
-      opts = opts || {};
-      if (REGS.indexOf(reg) < 0) return;
-      clearTimeout(demoTimer);
-      var prev = current;
-      current = reg;
-      setDials(reg);
-      var heroDiff = null;
-      regEls.forEach(function (el) {
-        var v = variant(el, reg);
-        var d = rewrite(el, v.text, { lang: v.lang, instant: opts.instant, still: opts.demo });
-        if (el === hero) heroDiff = d;
-      });
-      if (hero) {
-        setReadout(opts.instant ? "formal" : prev, reg, heroDiff && heroDiff.changed ? heroDiff :
-          (opts.instant && reg !== "formal" ? diff(words(hero.getAttribute("data-formal")), words(stateOf(hero).text)) : null));
-        if (live && !opts.instant && heroDiff && heroDiff.changed) {
-          var v = variant(hero, reg);
-          if (v.lang) live.setAttribute("lang", v.lang); else live.removeAttribute("lang");
-          live.textContent = v.text;
-        }
-      }
-      if (opts.manual) {
-        store("register", reg);
-        if (hint) hint.classList.remove("show");
-        if (heroDiff && heroDiff.changed) doc.dispatchEvent(new CustomEvent("souro:rewrite"));
-      }
-      if (opts.demo && hint) hint.classList.add("show");
-    }
-
-    dials.forEach(function (dial) {
-      dial.addEventListener("change", function (e) {
-        if (e.target && e.target.checked) choose(e.target.value, { manual: true });
-      });
+    /* The five sentences are written in the HTML: the large one (Formal) and the list under it.
+       Every element with data-voice="NAME" is one voice; its lang attribute, if any, travels with it.
+       They are read once, here, before the large sentence is ever rewritten. */
+    var VOICES = {};
+    $$("[data-voice]", sentence.closest ? (sentence.closest("section") || doc) : doc).forEach(function (el) {
+      var text = words(el.textContent).join(" ");
+      if (text) VOICES[el.getAttribute("data-voice")] = { text: text, lang: el.getAttribute("lang") || null };
     });
+    var first = sentence.getAttribute("data-voice") || "formal";
+    function variant(key) { return VOICES[key] || VOICES[first] || { text: stateOf(sentence).text, lang: null }; }
+    function all() { return Object.keys(VOICES).map(variant); }
+    function layout() { reserve(sentence, all()); placeThumb(seg); }
 
-    /* first paint */
-    var asked = param("register");
-    var saved = REGS.indexOf(asked) >= 0 ? asked : read("register");
-    var hasChoice = REGS.indexOf(saved) >= 0;
-    reserveAll();
-    if (hasChoice && saved !== "formal") choose(saved, { instant: true });
-    else { setDials("formal"); setReadout("formal", "formal", null); }
-
-    /* one demonstration edit for a first-time visitor who is looking at the cover */
-    if (!hasChoice && hero && !reduced() && param("demo") !== "0") {
-      demoTimer = setTimeout(function () {
-        var r = hero.getBoundingClientRect();
-        if (current !== "formal" || r.bottom < 0 || r.top > window.innerHeight) return;
-        choose("plain", { demo: true });
-      }, 1500);
-    }
-
-    var relayout = debounce(function () { reserveAll(); placeAllThumbs(); }, 120);
-    window.addEventListener("resize", relayout);
-    doc.addEventListener("souro:layout", function () { placeAllThumbs(); });
-    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { reserveAll(); placeAllThumbs(); });
-    window.addEventListener("load", function () { reserveAll(); placeAllThumbs(); });
-  });
-
-  /* 5e. the human judge: votes stay in this browser, nothing is sent anywhere */
-  part("judge", function () {
-    var box = doc.getElementById("judge");
-    var answer = doc.getElementById("judgeAnswer");
-    var tally = doc.getElementById("judgeTally");
-    var votes = { n: 0, yes: 0 };
-    try {
-      var raw = JSON.parse(read("judge-votes") || "null");
-      if (raw && raw.n >= 0 && raw.yes >= 0) votes = { n: Math.floor(raw.n), yes: Math.min(Math.floor(raw.yes), Math.floor(raw.n)) };
-    } catch (e) {}
-
-    function showTally() {
-      if (!tally) return;
-      tally.hidden = votes.n < 1;
-      var n = doc.getElementById("tallyN"), m = doc.getElementById("tallyM"), w = doc.getElementById("tallyWord");
-      if (n) n.textContent = votes.n;
-      if (m) m.textContent = votes.yes;
-      if (w) w.textContent = votes.n === 1 ? "rewrite" : "rewrites";
-    }
-    showTally();
-    if (!box) return;
-
-    doc.addEventListener("souro:rewrite", function () {       /* every manual turn asks again */
-      box.classList.remove("voted");
-      if (box.hidden) box.hidden = false;
-    });
-    $$("[data-vote]", box).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var yes = btn.getAttribute("data-vote") === "yes";
-        votes.n += 1;
-        if (yes) votes.yes += 1;
-        store("judge-votes", JSON.stringify(votes));
-        if (answer) {
-          answer.textContent = (yes ? "Noted: stet, let it stand." : "Noted: queried. Something was lost.") +
-            " Your verdict stays on this device.";
-        }
-        box.classList.add("voted");
-        showTally();
-      });
-    });
-  });
-
-  /* ── 6. honorific line, greeting ───────────────────────── */
-  part("honorific", function () {
-    var group = $("[data-hon]");
-    var line = doc.getElementById("honLine");
-    var live = doc.getElementById("honLive");
-    if (!group || !line) return;
-    var inputs = $$("input", group);
-    reserve(line, inputs.map(function (i) { return { text: i.getAttribute("data-line") }; }));
-    function set(input, instant) {
-      var text = input.getAttribute("data-line");
-      if (!text) return;
-      input.checked = true;
-      placeThumb(group);
-      var d = rewrite(line, text, { instant: instant });
-      if (live && !instant && d.changed) live.textContent = text;
-    }
-    group.addEventListener("change", function (e) {
+    seg.addEventListener("change", function (e) {
       if (!e.target || !e.target.checked) return;
-      set(e.target, false);
-      store("honorific", e.target.value);
+      var v = variant(e.target.value);
+      placeThumb(seg);
+      var changed = rewrite(sentence, v.text, { lang: v.lang });
+      if (live && changed) {
+        if (v.lang) live.setAttribute("lang", v.lang); else live.removeAttribute("lang");
+        live.textContent = v.text;
+      }
     });
-    var saved = read("honorific");
-    var start = saved ? $('input[value="' + saved + '"]', group) : null;
-    if (start) set(start, true); else placeThumb(group);
-    window.addEventListener("resize", debounce(function () {
-      reserve(line, inputs.map(function (i) { return { text: i.getAttribute("data-line") }; }));
-    }, 150));
+
+    layout();
+    window.addEventListener("resize", debounce(layout, 120));
+    window.addEventListener("load", layout);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(layout);
   });
 
-  part("greeting", function () {
-    var btn = doc.getElementById("greet");
-    if (!btn) return;
-    var list;
-    try { list = JSON.parse(btn.getAttribute("data-greetings")); } catch (e) { return; }
-    if (!list || list.length < 2) return;
-    var word = $(".greet-word", btn), count = $(".greet-n", btn), i = 0;
-    btn.addEventListener("click", function () {
-      i = (i + 1) % list.length;
-      word.setAttribute("lang", list[i][0]);
-      word.textContent = list[i][1];
-      if (count) count.textContent = i + 1;
-      btn.classList.remove("tick");
-      void btn.offsetWidth;
-      btn.classList.add("tick");
-    });
-  });
-
-  /* ── 7. profile-views counter (hidden until the service answers) ── */
-  part("views", function () {
-    var badge = doc.getElementById("viewsBadge");
-    var count = doc.getElementById("viewsCount");
-    if (!badge || !count || !("fetch" in window)) return;
-    /* The address lives in index.html (data-counter-url on the badge). It is empty for now: the service
-       retired the old one (it answers 410 Gone), and asking a dead address on every visit only logs an error. */
-    var url = badge.getAttribute("data-counter-url");
-    if (!url) return;
-    fetch(url)
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (data) {
-        var n = data && typeof data.count === "number" ? data.count : null;
-        if (n === null) return Promise.reject();
-        count.textContent = n.toLocaleString();
-        badge.hidden = false;
-      })
-      .catch(function () { /* leave the badge hidden if the service is unavailable */ });
-  });
-
-  /* ── 8. atlas: the map library is fetched only when the section comes near ── */
-  part("atlas", function () {
+  /* ── 9. world map: the library is fetched only when the section comes near ── */
+  part("map", function () {
     var mapEl = doc.getElementById("worldMap");
     var section = doc.getElementById("travels");
     if (!mapEl || !section) return;
     var CDN = "https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/";
     var visited = ["DE", "CZ", "HU", "HR", "IT", "ES", "JP", "AE", "CN", "IN"];
-    /* Singapore is too small to exist as a region, so it gets a pin instead */
+    /* Singapore is too small to exist as a region, so it gets a marker instead */
     var markers = [{ name: "Singapore", coords: [1.35, 103.82] }];
     var mapInstance = null, started = false;
 
@@ -651,13 +534,14 @@
         doc.head.appendChild(s);
       });
     }
+    function token(name, fallback) {
+      return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+    }
     function render() {
       if (typeof window.jsVectorMap === "undefined") return;
-      var cs = getComputedStyle(root);
-      var teal = cs.getPropertyValue("--teal").trim() || "#0B6B5F";
-      var red = cs.getPropertyValue("--red").trim() || "#B4281E";
-      var land = cs.getPropertyValue("--rule").trim() || "#D9CFBD";
-      var sea = cs.getPropertyValue("--surface").trim() || "#FBF8F1";
+      var accent = token("--accent", "#075E56");
+      var land = token("--map-land", "#DCE1E2");
+      var sea = token("--bg", "#FFFFFF");
       if (mapInstance) { try { mapInstance.destroy(); } catch (e) {} mapEl.innerHTML = ""; }
       mapInstance = new window.jsVectorMap({
         selector: "#worldMap",
@@ -671,18 +555,18 @@
         },
         markers: markers,
         markerStyle: {
-          initial: { fill: red, stroke: sea, strokeWidth: 1.4, r: 4.5 },
-          hover: { fill: red, r: 6 }
+          initial: { fill: accent, stroke: sea, strokeWidth: 1.6, r: 5 },
+          hover: { fill: accent, r: 6.5 }
         },
         markersSelectable: false
       });
       /* paint visited countries directly on the SVG paths */
       visited.forEach(function (c) {
         var region = mapInstance.regions && mapInstance.regions[c];
-        if (region && region.element && region.element.setStyle) region.element.setStyle("fill", teal);
+        if (region && region.element && region.element.setStyle) region.element.setStyle("fill", accent);
         $$('[data-code="' + c + '"]', mapEl).forEach(function (node) {
-          node.style.fill = teal;
-          node.setAttribute("fill", teal);
+          node.style.fill = accent;
+          node.setAttribute("fill", accent);
         });
       });
     }
@@ -711,7 +595,39 @@
     io.observe(section);
   });
 
-  /* ── 9. footer bits ───────────────────────────────────── */
+  /* ── 10. print, footer ─────────────────────────────────── */
+  /* on paper: nothing hidden, nothing folded, every project listed, every film on its poster frame */
+  part("print", function () {
+    var panels = $$(".show-panel");
+    window.addEventListener("beforeprint", function () {
+      root.classList.add("is-printing");                  /* no fade: content must be fully there at once */
+      $$(".reveal").forEach(function (el) { el.classList.add("in"); });
+      $$("details").forEach(function (d) {
+        if (d.__wasOpen === undefined) d.__wasOpen = d.open;
+        d.open = true;
+      });
+      panels.forEach(function (p) {
+        if (p.__wasHidden === undefined) p.__wasHidden = p.hidden;
+        p.hidden = false;
+      });
+      var films = window.SouroFilm && window.SouroFilm.players;
+      if (films) films.forEach(function (p) { if (p.renderFn) { p.stop(); p.showPoster(); } });
+    });
+    window.addEventListener("afterprint", function () {
+      root.classList.remove("is-printing");
+      $$("details").forEach(function (d) {
+        if (d.__wasOpen === undefined) return;
+        d.open = d.__wasOpen;
+        d.__wasOpen = undefined;
+      });
+      panels.forEach(function (p) {
+        if (p.__wasHidden === undefined) return;
+        p.hidden = p.__wasHidden;
+        p.__wasHidden = undefined;
+      });
+    });
+  });
+
   part("footer", function () {
     var year = doc.getElementById("year");
     if (year) year.textContent = new Date().getFullYear();
@@ -719,7 +635,7 @@
     if (toTop) {
       toTop.addEventListener("click", function () {
         window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
-        var mark = $(".rh .wordmark");
+        var mark = $(".nav .wordmark");
         if (mark) mark.focus({ preventScroll: true });
       });
     }
