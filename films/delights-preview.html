@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Delights preview</title>
+  <!--
+    Test harness for assets/js/delights.js (the tea cup and the Monty Hall doors).
+    Self-contained on purpose: it does not load main.css.
+
+      delights-preview.html                 start state
+      ?theme=dark                           night palette
+      &scroll=0.5                           scroll to that fraction of the page (0 to 1)
+      &stage=picked                         a door is picked, the host has opened a goat door
+      &stage=stayed | &stage=switched       a finished game
+      &pick=2                               which door the visitor picks (1 to 3, default 2)
+      &rand=0.1                             pin Math.random while the game is set up
+                                            (0.1 puts the tea behind door 1; 0.5 behind door 2)
+      &tally=7,10,2,6                       preset tally: switch wins, switch games, stay wins, stay games
+      &sim=1                                press "Let 1,000 visitors play"
+      &focus=door | stay | sim | chai       put keyboard focus on a control (focus ring check)
+      &frame=390x844                        show the page in an iframe of that size (phone check;
+                                            also the reliable way to screenshot a scrolled state)
+      &w=320                                constrain the column width
+      &zoom=5                               enlarge the running head (cup inspection)
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600&family=Anek+Devanagari:wght@400;500;600&family=Anek+Latin:wdth,wght@75..125,300..700&family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Tiro+Bangla:ital@0;1&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  <script>
+    /* theme and tally presets must be in place before delights.js starts */
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.get("theme")) document.documentElement.setAttribute("data-theme", q.get("theme"));
+      try {
+        if (q.get("tally")) {
+          var t = q.get("tally").split(",").map(Number);
+          localStorage.setItem("monty-tally", JSON.stringify({ sw: { w: t[0] || 0, n: t[1] || 0 }, st: { w: t[2] || 0, n: t[3] || 0 } }));
+        } else if (q.toString()) {
+          localStorage.removeItem("monty-tally");
+        }
+      } catch (e) {}
+      /* frame=WxH shows this same page inside an iframe of that size: a true phone viewport
+         (headless Edge on Windows cannot go narrower than about 500px) and a scroller that
+         headless screenshots capture correctly */
+      if (q.get("frame")) {
+        var dims = q.get("frame").split("x");
+        q.delete("frame");
+        window.__framed = true;
+        document.addEventListener("DOMContentLoaded", function () {
+          var f = document.createElement("iframe");
+          f.src = location.pathname + "?" + q.toString();
+          f.title = "framed preview";
+          f.style.cssText = "display:block;border:0;width:" + (parseInt(dims[0], 10) || 390) + "px;height:" + (parseInt(dims[1], 10) || 844) + "px";
+          document.body.innerHTML = "";
+          document.body.style.background = "#8a8a8a";
+          document.body.appendChild(f);
+        });
+        return;
+      }
+      /* pin the dice before the first game is dealt; the load handler below restores them */
+      if (q.get("rand")) {
+        var r = parseFloat(q.get("rand"));
+        window.__realRandom = Math.random;
+        Math.random = function () { return r; };
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/delights.css" />
+  <style>
+    :root {
+      --paper: #F5EFE3; --paper-2: #ECE4D4; --surface: #FBF8F1;
+      --ink: #1C1A17; --ink-2: #4A453C; --muted: #6B6558; --rule: #D9CFBD;
+      --red: #B4281E; --teal: #0B6B5F; --gold: #E2A21C; --gold-ink: #8A5A00;
+      --font-display: "Newsreader", "Tiro Bangla", "Tiro Devanagari Hindi", Georgia, serif;
+      --font-serif: "Newsreader", "Tiro Bangla", "Tiro Devanagari Hindi", Georgia, serif;
+      --font-sans: "Anek Latin", "Anek Bangla", "Anek Devanagari", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    [data-theme="dark"] {
+      --paper: #14120F; --paper-2: #1B1814; --surface: #1D1A16;
+      --ink: #EDE6D8; --ink-2: #C4BBA9; --muted: #9C9484; --rule: #35302A;
+      --red: #F0736A; --teal: #55C7B2; --gold: #F2B84B; --gold-ink: #F2B84B;
+    }
+    html, body { margin: 0; }
+    body {
+      background: var(--paper); color: var(--ink);
+      font-family: var(--font-serif); font-size: 18px; line-height: 1.6;
+      font-optical-sizing: auto;
+    }
+    .head {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 18px;
+      height: 40px; padding: 0 20px;
+      background: var(--paper); border-bottom: 1px solid var(--rule);
+      transform-origin: 100% 0;
+    }
+    .head__mark { font: 700 24px/1 "Dancing Script", cursive; color: var(--red); }
+    .head__nav {
+      flex: 1; min-width: 0; overflow: hidden; white-space: nowrap;
+      font: 500 13px/1 var(--font-sans); letter-spacing: .02em; color: var(--ink-2); word-spacing: 12px;
+    }
+    #wrap { max-width: 680px; margin: 0 auto; padding: 36px 20px 80px; }
+    #meta { font: 12px/1.4 var(--font-mono); color: var(--muted); margin: 0 0 18px; }
+    .kick { font: 12px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+    .kick b { color: var(--red); font-weight: 500; }
+    h2 { font: 400 34px/1.15 var(--font-display); margin: 0 0 18px; }
+    p { margin: 0 0 16px; max-width: 66ch; }
+    .filler p { height: 150px; border-top: 1px solid var(--rule); padding-top: 10px;
+      font: 12px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <span class="head__mark">souro</span>
+    <span class="head__nav">Work Research Journey Talks Atlas Human&nbsp;Layer Contact CV</span>
+    <button class="chai" data-chai type="button" aria-label="Back to top"></button>
+  </header>
+
+  <main id="wrap">
+    <p id="meta">delights preview</p>
+    <p class="kick"><b>§ 11</b> · <span lang="bn">আড্ডা</span></p>
+    <h2>The human behind the commits</h2>
+    <p>If you've read this far, I already know you have a life beyond work, so let's actually talk. We can start with the famous <strong>MIT “goat” statistics puzzle</strong> from <em>21</em> (yes, the Monty Hall problem, switch the door), and wander wherever curiosity takes us.</p>
+
+    <div class="doors" data-doors></div>
+
+    <p>Fair warning about my taste: the paragraph after the widget sits here so spacing below the doors can be judged.</p>
+
+    <div class="filler" id="filler"></div>
+  </main>
+
+  <script>
+    /* show script errors on the page so a headless screenshot reveals them */
+    function showError(msg) {
+      var m = document.getElementById("meta");
+      m.style.color = "#c00"; m.style.fontSize = "16px";
+      m.textContent += "  ERROR: " + msg;
+    }
+    window.addEventListener("error", function (e) { showError(e.message + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
+    (function () {
+      var f = document.getElementById("filler"), i, p;
+      for (i = 1; i <= 20; i++) {
+        p = document.createElement("p");
+        p.textContent = "Filler " + (i < 10 ? "0" + i : i) + " · scroll to fill the cup";
+        f.appendChild(p);
+      }
+    })();
+  </script>
+  <script src="../assets/js/delights.js" defer></script>
+  <script>
+    window.addEventListener("load", function () {
+      if (window.__framed) return;
+      var q = new URLSearchParams(location.search);
+      var meta = document.getElementById("meta");
+      meta.textContent = "delights preview" + (location.search ? "  " + location.search : "");
+
+      if (q.get("w")) document.getElementById("wrap").style.maxWidth = (parseInt(q.get("w"), 10) + 40) + "px";
+      if (q.get("zoom")) document.querySelector(".head").style.zoom = q.get("zoom");
+
+      var stage = q.get("stage");
+      var doors = document.querySelectorAll(".doors .door");
+      if (stage && stage !== "pick" && doors.length === 3) {
+        var pick = Math.min(3, Math.max(1, parseInt(q.get("pick") || "2", 10))) - 1;
+        doors[pick].click();
+        if (stage === "stayed") document.querySelector('.doors [data-act="stay"]').click();
+        if (stage === "switched") document.querySelector('.doors [data-act="switch"]').click();
+      }
+      if (window.__realRandom) { Math.random = window.__realRandom; delete window.__realRandom; }
+      if (q.get("sim")) document.querySelector('.doors [data-act="sim"]').click();
+
+      var focus = q.get("focus");
+      var target = focus === "door" ? doors[0]
+        : focus === "stay" ? document.querySelector('.doors [data-act="stay"]')
+        : focus === "sim" ? document.querySelector('.doors [data-act="sim"]')
+        : focus === "chai" ? document.querySelector(".chai") : null;
+      if (target) target.focus({ focusVisible: true });
+
+      scrollPreset();
+      document.documentElement.setAttribute("data-ready", "1");
+    });
+
+    /* scroll as early as possible too: headless screenshots paint the first position more reliably */
+    function scrollPreset() {
+      var v = new URLSearchParams(location.search).get("scroll");
+      if (v === null || window.__framed) return;
+      var se = document.scrollingElement || document.documentElement;
+      window.scrollTo(0, Math.round((se.scrollHeight - se.clientHeight) * parseFloat(v)));
+    }
+    document.addEventListener("DOMContentLoaded", scrollPreset);
+  </script>
+</body>
+</html>

@@ -3,32 +3,54 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>404 — Sourabrata Mukherjee</title>
+  <meta name="robots" content="noindex" />
+  <title>404 · Sourabrata Mukherjee</title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=souro&display=swap" rel="stylesheet">
   <script>
     try {
       var t = localStorage.getItem('theme');
-      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
   </script>
+  <!-- Self-contained on purpose: this page keeps working even if main.css changes. Colours and fonts match the site. -->
   <style>
-    .err { min-height: 70vh; display: grid; place-content: center; text-align: center; padding: 4rem 1.25rem; }
-    .err h1 { font-size: clamp(3rem, 10vw, 6rem); margin: 0 0 0.5rem; }
-    .err p  { color: var(--ink-soft); }
-    .err code { font-size: 0.78rem; }
+    :root { --paper: #F5EFE3; --ink: #1C1A17; --ink-2: #4A453C; --muted: #6B6558; --rule: #D9CFBD; --red: #B4281E; --teal: #0B6B5F; }
+    [data-theme="dark"] { --paper: #14120F; --ink: #EDE6D8; --ink-2: #C4BBA9; --muted: #9C9484; --rule: #35302A; --red: #F0736A; --teal: #55C7B2; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh; display: grid; grid-template-rows: auto 1fr; background: var(--paper); color: var(--ink);
+      font: 400 18px/1.6 "Newsreader", Georgia, serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+    }
+    header { padding: 18px clamp(20px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
+    .wordmark { font: 700 28px/1 "Dancing Script", cursive; color: var(--red); text-decoration: none; }
+    main { display: grid; align-content: center; padding: 48px clamp(20px, 5vw, 64px) 96px; max-width: 980px; }
+    .kicker { font: 500 12px/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; }
+    .kicker b { color: var(--red); font-weight: 500; }
+    h1 { font-weight: 400; font-size: clamp(48px, 10vw, 128px); line-height: .98; letter-spacing: -.02em; margin: 0 0 28px; }
+    p { margin: 0 0 28px; max-width: 46ch; color: var(--ink-2); font-size: clamp(18px, 2.2vw, 24px); line-height: 1.45; }
+    s { color: var(--red); text-decoration-thickness: 2px; }
+    ins { color: var(--teal); text-decoration: none; }
+    a.home {
+      display: inline-block; font: 500 16px/1 "Anek Latin", system-ui, sans-serif; color: var(--paper); background: var(--ink);
+      padding: 15px 22px 14px; text-decoration: none; border: 1px solid var(--ink);
+    }
+    a.home:hover { background: transparent; color: var(--ink); }
+    a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
   </style>
 </head>
 <body>
-  <div class="err">
-    <div>
-      <span class="section-eyebrow">404</span>
-      <h1>Lost in translation.</h1>
-      <p>The page you wanted isn't here. <a href="/">Go home →</a></p>
-    </div>
-  </div>
+  <header><a class="wordmark" href="/" aria-label="souro: home">souro</a></header>
+  <main>
+    <p class="kicker">Error <b>404</b> · meaning: not found</p>
+    <h1>Lost in translation.</h1>
+    <p>The page you wanted <s>is here</s> <ins>is not here</ins>. It may have moved when the site was re-set.</p>
+    <div><a class="home" href="/">Back to the first page</a></div>
+  </main>
 </body>
 </html>

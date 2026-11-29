@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Film preview</title>
+  <!--
+    Test harness for a single research film.
+      preview.html?film=NAME            idle poster frame
+      preview.html?film=NAME&t=12.5     frozen at second 12.5
+      preview.html?film=NAME&play=1     start playing immediately
+      &theme=dark                       dark theme
+      &w=360                            constrain the width (phone check)
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600&family=Anek+Devanagari:wght@400;500;600&family=Anek+Latin:wdth,wght@75..125,300..700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Tiro+Bangla:ital@0;1&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/films.css" />
+  <style>
+    /* self-contained on purpose: this page must not depend on main.css */
+    :root {
+      --font-display: "Newsreader", "Tiro Bangla", "Tiro Devanagari Hindi", Georgia, serif;
+      --font-sans: "Anek Latin", "Anek Bangla", "Anek Devanagari", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    html, body { margin: 0; }
+    body { padding: 20px; background: #F5EFE3; }
+    [data-theme="dark"] body { background: #14120F; }
+    #wrap { max-width: 880px; margin: 0 auto; }
+    #meta { font: 12px/1.4 ui-monospace, monospace; color: #888; margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <p id="meta"></p>
+    <figure class="film" id="film" data-noauto></figure>
+  </div>
+  <script>
+    /* show script errors on the page so a headless screenshot reveals them */
+    function showError(msg) {
+      var m = document.getElementById("meta");
+      m.style.color = "#c00"; m.style.fontSize = "16px";
+      m.textContent += "  ERROR: " + msg;
+    }
+    window.addEventListener("error", function (e) { showError(e.message + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
+    (function () {
+      var orig = console.error;
+      console.error = function () {
+        showError(Array.prototype.map.call(arguments, function (a) { return a && a.stack ? a.stack.split("\n").slice(0, 2).join(" ") : String(a); }).join(" "));
+        orig.apply(console, arguments);
+      };
+    })();
+  </script>
+  <script src="../assets/js/films/player.js"></script>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var name = q.get("film") || "";
+      if (q.get("theme")) document.documentElement.setAttribute("data-theme", q.get("theme"));
+      if (q.get("w")) document.getElementById("wrap").style.maxWidth = q.get("w") + "px";
+      var fig = document.getElementById("film");
+      fig.setAttribute("data-film", name);
+      document.getElementById("meta").textContent = "film=" + name + (q.get("t") ? "  t=" + q.get("t") : "");
+      var s = document.createElement("script");
+      s.src = "../assets/js/films/" + name + ".js";
+      s.onload = function () {
+        SouroFilm.mountAll();
+        var p = fig.__film;
+        if (!p) { document.getElementById("meta").textContent += "  (film not registered)"; return; }
+        if (q.get("t") != null && q.get("t") !== "") {
+          p.userPaused = true;
+          p.setState("paused");
+          p.beatIndex = -2;
+          p.seek(parseFloat(q.get("t")));
+        } else if (q.get("play")) {
+          p.play(true);
+        }
+        document.documentElement.setAttribute("data-film-ready", "1");
+      };
+      s.onerror = function () { document.getElementById("meta").textContent += "  (script not found)"; };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

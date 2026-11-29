@@ -13,796 +13,1128 @@
   <meta property="og:image" content="https://souro.github.io/images/souro_website.jpeg" />
   <meta property="og:type" content="profile" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#F5EFE3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)" />
 
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="images/apple-touch-icon-180x180.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght,SOFT@9..144,300..700,30..100&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600&family=Anek+Devanagari:wght@400;500;600&family=Anek+Latin:wdth,wght@75..125,300..700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Tiro+Bangla:ital@0;1&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  <!-- The handwritten wordmark only ever spells "souro", so its font is fetched as a five-letter subset
+       (about 2 KB instead of 43 KB). If the wordmark text ever changes, change the letters after text= too. -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&text=souro&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/main.css?v=2026-10-04" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.css" />
+  <link rel="stylesheet" href="assets/css/main.css?v=2026-11-29" />
+  <link rel="stylesheet" href="assets/css/films.css?v=2026-11-29" />
+  <link rel="stylesheet" href="assets/css/delights.css?v=2026-11-29" />
 
+  <!-- Theme: stored choice, else the system setting. ?theme=dark or ?theme=light overrides it for one page view.
+       The "js" class lets the stylesheet hide scroll-reveal content only when scripts are running. -->
   <script>
     (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var t = null;
       try {
-        var t = localStorage.getItem('theme');
-        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', t);
+        var q = /[?&]theme=(dark|light)(?:&|$)/.exec(window.location.search);
+        t = q ? q[1] : localStorage.getItem('theme');
       } catch (e) {}
+      try {
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch (e) { t = 'light'; }
+      d.setAttribute('data-theme', t);
+      /* If the main script fails to load, its onerror (bottom of this file) removes the "js" class at once.
+         This timer is the backstop for a script that never answers; a late script puts the class back. */
+      window.setTimeout(function () { if (!window.__souroReady) d.classList.remove('js'); }, 10000);
     })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Sourabrata Mukherjee",
+    "jobTitle": "Postdoctoral Researcher",
+    "affiliation": { "@type": "Organization", "name": "Microsoft Research" },
+    "url": "https://souro.github.io/",
+    "image": "https://souro.github.io/images/souro_website.jpeg",
+    "sameAs": [
+      "https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en",
+      "https://github.com/souro",
+      "https://www.linkedin.com/in/souro",
+      "https://huggingface.co/Souro"
+    ]
+  }
   </script>
 </head>
 <body>
 
-<div class="bg-fx" aria-hidden="true"><div class="orb3"></div></div>
-<div class="scroll-progress" id="scrollProgress"></div>
+<a class="skip" href="#top">Skip to content</a>
 
-<!-- ============ NAV ============ -->
-<header class="nav" id="nav">
-  <div class="nav-inner">
-    <div class="nav-left">
-      <span class="nav-views" id="viewsBadge" title="Profile views" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span class="nv-count" id="viewsCount">…</span>
-      </span>
-      <a href="#top" class="nav-brand"><span class="mark">souro</span></a>
-    </div>
-    <nav class="nav-links" aria-label="primary">
-      <a href="#about">About</a>
+<!-- ============ RUNNING HEAD (navigation) ============ -->
+<header class="rh" id="nav">
+  <div class="rh-inner">
+    <a href="#top" class="wordmark" aria-label="souro, back to the cover">souro</a>
+    <!-- Profile views. The counter service retired the address this site used (it now answers "410 Gone"),
+         so no request is made while data-counter-url is empty. To bring the badge back, create a counter with
+         the provider and paste its "count up" address into data-counter-url. The badge stays hidden unless
+         the service answers with a number. -->
+    <span class="views" id="viewsBadge" title="Profile views" data-counter-url="" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span id="viewsCount">…</span>
+    </span>
+
+    <nav class="rh-links" aria-label="Primary">
+      <a href="#work">Work</a>
       <a href="#research">Research</a>
-      <a href="#publications">Publications</a>
-      <a href="#experience">Experience</a>
+      <a href="#experience">Journey</a>
       <a href="#talks">Talks</a>
-      <a href="#blog">Blog</a>
-      <a href="#travels">Travels</a>
-      <a href="#offclock">The Human Layer</a>
+      <a href="#travels">Atlas</a>
+      <a href="#offclock">Human Layer</a>
       <a href="#contact">Contact</a>
-      <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29">CV</a>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-      <button class="nav-burger" id="navBurger" aria-label="Open menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
+      <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29" class="rh-cv">CV</a>
     </nav>
+
+    <div class="rh-tools">
+      <!-- compact register dial (kept in sync with the large one on the cover) -->
+      <div class="dial dial-sm" role="radiogroup" aria-label="Register of this page" data-dial>
+        <span class="dial-thumb" aria-hidden="true"></span>
+        <label><input type="radio" name="reg-nav" value="formal" checked><span>Formal</span></label>
+        <label><input type="radio" name="reg-nav" value="plain"><span>Plain</span></label>
+        <label><input type="radio" name="reg-nav" value="chai"><span>Chai</span></label>
+        <label><input type="radio" name="reg-nav" value="bn"><span lang="bn">বাংলা</span></label>
+        <label><input type="radio" name="reg-nav" value="hi"><span lang="hi">हिन्दी</span></label>
+      </div>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch between day and night theme">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.6A8.5 8.5 0 1 1 10.4 3.5a6.8 6.8 0 0 0 10.1 10.1z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <button class="chai" data-chai type="button" aria-label="Back to top"></button>
+      <button class="icon-btn rh-burger" id="navBurger" type="button" aria-label="Open the contents" aria-controls="mobileMenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
-<!-- mobile menu -->
-<div class="mobile-menu" id="mobileMenu">
-  <button class="mobile-close" id="mobileClose" aria-label="Close menu">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-  </button>
-  <a href="#about">About</a>
-  <a href="#research">Research</a>
-  <a href="#publications">Publications</a>
-  <a href="#experience">Experience</a>
-  <a href="#awards">Awards</a>
-  <a href="#talks">Talks</a>
-  <a href="#blog">Blog</a>
-  <a href="#travels">Travels</a>
-  <a href="#offclock">The Human Layer</a>
-  <a href="#contact">Contact</a>
-  <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29">Curriculum Vitae</a>
+<!-- ============ CONTENTS PAGE (small screens) ============ -->
+<div class="contents" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Contents" hidden>
+  <div class="contents-head">
+    <span class="mono-label">Contents</span>
+    <button class="icon-btn" id="mobileClose" type="button" aria-label="Close the contents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ol class="contents-list">
+    <li><a href="#about"><span class="c-no">01</span><span class="c-t">Abstract</span><span class="c-g" lang="bn">পরিচয়</span></a></li>
+    <li><a href="#work"><span class="c-no">02</span><span class="c-t">Selected work</span><span class="c-g" lang="bn">কাজ</span></a></li>
+    <li><a href="#research"><span class="c-no">03</span><span class="c-t">Research</span><span class="c-g" lang="bn">গবেষণা</span></a></li>
+    <li><a href="#experience"><span class="c-no">04</span><span class="c-t">Journey</span><span class="c-g" lang="bn">যাত্রা</span></a></li>
+    <li><a href="#awards"><span class="c-no">05</span><span class="c-t">Honours &amp; service</span><span class="c-g" lang="bn">সম্মান</span></a></li>
+    <li><a href="#news"><span class="c-no">06</span><span class="c-t">Dispatches</span><span class="c-g" lang="bn">খবর</span></a></li>
+    <li><a href="#talks"><span class="c-no">07</span><span class="c-t">Talks</span><span class="c-g" lang="bn">বক্তৃতা</span></a></li>
+    <li><a href="#blog"><span class="c-no">08</span><span class="c-t">Writing</span><span class="c-g" lang="bn">লেখা</span></a></li>
+    <li><a href="#travels"><span class="c-no">09</span><span class="c-t">Atlas</span><span class="c-g" lang="bn">মানচিত্র</span></a></li>
+    <li><a href="#offclock"><span class="c-no">10</span><span class="c-t">The Human Layer</span><span class="c-g" lang="bn">আড্ডা</span></a></li>
+    <li><a href="#contact"><span class="c-no">11</span><span class="c-t">Contact</span><span class="c-g" lang="bn">যোগাযোগ</span></a></li>
+    <li><a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29"><span class="c-no">CV</span><span class="c-t">Curriculum Vitae</span><span class="c-g">PDF</span></a></li>
+  </ol>
+  <div class="contents-foot">
+    <span class="mono-label">Register</span>
+    <div class="dial dial-sm" role="radiogroup" aria-label="Register of this page" data-dial>
+      <span class="dial-thumb" aria-hidden="true"></span>
+      <label><input type="radio" name="reg-menu" value="formal" checked><span>Formal</span></label>
+      <label><input type="radio" name="reg-menu" value="plain"><span>Plain</span></label>
+      <label><input type="radio" name="reg-menu" value="chai"><span>Chai</span></label>
+      <label><input type="radio" name="reg-menu" value="bn"><span lang="bn">বাংলা</span></label>
+      <label><input type="radio" name="reg-menu" value="hi"><span lang="hi">हिन्दी</span></label>
+    </div>
+  </div>
 </div>
 
 <main id="top">
 
-<!-- ============ HERO ============ -->
-<section class="hero">
-  <div class="container wide">
-    <div class="hero-grid">
-      <div>
-        <span class="status-pill"><span class="dot-live"></span> Postdoctoral Researcher · Microsoft Research</span>
-        <h1><span class="line">Sourabrata</span><span class="line grad">Mukherjee</span></h1>
-        <p class="hero-tagline">Research scientist and engineer building, training, and evaluating large language models that hold up across the world's languages, contexts, and real-world constraints.</p>
+<!-- ============ COVER ============ -->
+<section class="cover" aria-label="Cover">
+  <div class="sheet">
 
-        <div class="hero-roles">
-          <span class="chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2zM9 22h6"/></svg>
-            NLP &amp; LLM Research
-          </span>
-          <span class="chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            Applied AI
-          </span>
-          <span class="chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.3-7-10a7 7 0 0 1 14 0c0 5.7-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
-            Bengaluru, India
-          </span>
+    <div class="cover-top">
+      <p class="kicker">Postdoctoral Researcher <i>·</i> Microsoft Research <i>·</i> Bengaluru, India</p>
+      <p class="kicker kicker-r">NLP &amp; LLM Research <i>·</i> Applied AI</p>
+    </div>
+
+    <div class="cover-grid">
+      <div class="cover-main">
+        <h1 class="name"><span>Sourabrata</span> <span>Mukherjee</span></h1>
+
+        <p class="name-bn">
+          <!-- Bengali spelling of the name: this is the only place it is written. Fix it here if needed. -->
+          <span class="bn" lang="bn">সৌরব্রত মুখার্জী</span>
+          <!-- Greeting: one tap, next language. Edit the list in data-greetings ([language code, text]). -->
+          <button class="greet" id="greet" type="button" title="Tap for the next language"
+                  data-greetings='[["bn","নমস্কার"],["en","Hello"],["hi","नमस्ते"],["cs","Dobrý den"],["de","Guten Tag"]]'>
+            <span class="greet-word" lang="bn" aria-live="polite">নমস্কার</span>
+            <span class="greet-hint" aria-hidden="true"><span class="greet-n">1</span>/5</span>
+            <span class="sr-only">Greeting. Activate to hear it in the next of five languages.</span>
+          </button>
+        </p>
+
+        <!-- THE REGISTER SENTENCE.
+             Any element with class "reg" is rewritten by the dial. Give it plain text only (no tags inside)
+             and one data-* attribute per register: data-formal, data-plain, data-over-chai, data-bn, data-hi.
+             (Not "data-chai": that name belongs to the tea cup in the running head.)
+             A register that is missing falls back to the formal text. -->
+        <div class="register">
+          <p class="reg reg-hero" id="regHero" data-reg-id="hero"
+             data-formal="Research scientist and engineer building, training, and evaluating large language models that hold up across the world's languages, contexts, and real-world constraints."
+             data-plain="I build, train and test large language models, and check that they still work when the language, the culture or the setting changes."
+             data-over-chai="I teach language models, then check their homework, in as many languages as I can. A model that only works in English is not done yet."
+             data-bn="আমি বড় ভাষা-মডেল বানাই, শেখাই আর যাচাই করি, যাতে পৃথিবীর নানা ভাষায়, নানা প্রেক্ষাপটে আর বাস্তবের সীমাবদ্ধতার মধ্যেও সেগুলো ঠিকঠাক কাজ করে।"
+             data-hi="मैं बड़े भाषा मॉडल बनाता, सिखाता और परखता हूँ, ताकि वे दुनिया की अलग-अलग भाषाओं, संदर्भों और असल ज़िंदगी की सीमाओं में भी ठीक से काम करें।">Research scientist and engineer building, training, and evaluating large language models that hold up across the world's languages, contexts, and real-world constraints.</p>
+          <span class="sr-only" id="regLive" aria-live="polite"></span>
+
+          <div class="dial-row">
+            <span class="mono-label dial-label" id="dialLabel">Register</span>
+            <div class="dial dial-lg" role="radiogroup" aria-labelledby="dialLabel" data-dial>
+              <span class="dial-thumb" aria-hidden="true"></span>
+              <label><input type="radio" name="reg-hero" value="formal" checked><span>Formal</span></label>
+              <label><input type="radio" name="reg-hero" value="plain"><span>Plain</span></label>
+              <label><input type="radio" name="reg-hero" value="chai"><span>Over chai</span></label>
+              <label><input type="radio" name="reg-hero" value="bn"><span lang="bn">বাংলা</span></label>
+              <label><input type="radio" name="reg-hero" value="hi"><span lang="hi">हिन्दी</span></label>
+            </div>
+            <span class="dial-hint" id="dialHint" aria-hidden="true">
+              <svg viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 6C30 1 14 4 4 16"/><path d="M3 8.5 3.6 16.6 11.4 14.6"/></svg>
+              turn the dial
+            </span>
+          </div>
+
+          <p class="readout" id="regReadout">register: formal <i>·</i> rewritten by hand in five registers</p>
+          <p class="readout readout-note">Rewrites are hand-written. No model was called.</p>
+
+          <div class="judge-slot">
+            <div class="judge" id="judge" hidden>
+              <p class="judge-q"><strong>You are the human judge.</strong> Did the meaning survive?</p>
+              <span class="judge-btns">
+                <button type="button" class="chip-btn" data-vote="yes">Yes</button>
+                <button type="button" class="chip-btn" data-vote="no">Not quite</button>
+              </span>
+              <p class="judge-a" id="judgeAnswer" role="status"></p>
+            </div>
+          </div>
         </div>
 
-        <p class="hero-open"><span class="open-dot"></span>Open to <strong>Research Scientist</strong> and <strong>Applied Scientist</strong> roles</p>
+        <p class="open"><span class="open-dot" aria-hidden="true"></span>Open to <strong>Research Scientist</strong> and <strong>Applied Scientist</strong> roles</p>
 
-        <div class="hero-actions">
-          <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <div class="actions">
+          <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29" class="btn btn-solid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
             Download CV
           </a>
-          <a href="#publications" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            View Research
+          <a href="#work" class="btn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Watch the research
           </a>
-        </div>
-
-        <div class="socials">
-          <a href="mailto:connect.souro@gmail.com" aria-label="Email" title="Email">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          </a>
-          <a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.8 3.6A8 8 0 0 1 12 9a8 8 0 0 1 7.2 4.1L24 9.5z"/></svg>
-          </a>
-          <a href="https://github.com/souro" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-          </a>
-          <a href="https://www.linkedin.com/in/souro" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8h4.56v14H.22V8zm7.92 0h4.36v1.92h.06c.6-1.14 2.07-2.34 4.27-2.34 4.56 0 5.4 3 5.4 6.9V22h-4.56v-6.7c0-1.6-.03-3.66-2.23-3.66-2.23 0-2.57 1.74-2.57 3.54V22H8.14V8z"/></svg>
-          </a>
-          <a href="https://huggingface.co/Souro" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">
-            <svg viewBox="0 0 95 88" fill="none" aria-hidden="true"><path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z"/><path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z"/><path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z"/><path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z"/><path fill="#3A3B45" fill-rule="evenodd" clip-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z"/><path fill="#FF9D0B" d="M70.71 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM24.21 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM17.52 48c-1.62 0-3.06.66-4.07 1.87a5.97 5.97 0 0 0-1.33 3.76 7.1 7.1 0 0 0-1.94-.3c-1.55 0-2.95.59-3.94 1.66a5.8 5.8 0 0 0-.8 7 5.3 5.3 0 0 0-1.79 2.82c-.24.9-.48 2.8.8 4.74a5.22 5.22 0 0 0-.37 5.02c1.02 2.32 3.57 4.14 8.52 6.1 3.07 1.22 5.89 2 5.91 2.01a44.33 44.33 0 0 0 10.93 1.6c5.86 0 10.05-1.8 12.46-5.34 3.88-5.69 3.33-10.9-1.7-15.92-2.77-2.78-4.62-6.87-5-7.77-.78-2.66-2.84-5.62-6.25-5.62a5.7 5.7 0 0 0-4.6 2.46c-1-1.26-1.98-2.25-2.86-2.82A7.4 7.4 0 0 0 17.52 48Zm0 4c.51 0 1.14.22 1.82.65 2.14 1.36 6.25 8.43 7.76 11.18.5.92 1.37 1.31 2.14 1.31 1.55 0 2.75-1.53.15-3.48-3.92-2.93-2.55-7.72-.68-8.01.08-.02.17-.02.24-.02 1.7 0 2.45 2.93 2.45 2.93s2.2 5.52 5.98 9.3c3.77 3.77 3.97 6.8 1.22 10.83-1.88 2.75-5.47 3.58-9.16 3.58-3.81 0-7.73-.9-9.92-1.46-.11-.03-13.45-3.8-11.76-7 .28-.54.75-.76 1.34-.76 2.38 0 6.7 3.54 8.57 3.54.41 0 .7-.17.83-.6.79-2.85-12.06-4.05-10.98-8.17.2-.73.71-1.02 1.44-1.02 3.14 0 10.2 5.53 11.68 5.53.11 0 .2-.03.24-.1.74-1.2.33-2.04-4.9-5.2-5.21-3.16-8.88-5.06-6.8-7.33.24-.26.58-.38 1-.38 3.17 0 10.66 6.82 10.66 6.82s2.02 2.1 3.25 2.1c.28 0 .52-.1.68-.38.86-1.46-8.06-8.22-8.56-11.01-.34-1.9.24-2.85 1.31-2.85Z"/><path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12Z"/><path fill="#FF9D0B" d="M77.4 48c1.62 0 3.07.66 4.07 1.87a5.97 5.97 0 0 1 1.33 3.76 7.1 7.1 0 0 1 1.95-.3c1.55 0 2.95.59 3.94 1.66a5.8 5.8 0 0 1 .8 7 5.3 5.3 0 0 1 1.78 2.82c.24.9.48 2.8-.8 4.74a5.22 5.22 0 0 1 .37 5.02c-1.02 2.32-3.57 4.14-8.51 6.1-3.08 1.22-5.9 2-5.92 2.01a44.33 44.33 0 0 1-10.93 1.6c-5.86 0-10.05-1.8-12.46-5.34-3.88-5.69-3.33-10.9 1.7-15.92 2.78-2.78 4.63-6.87 5.01-7.77.78-2.66 2.83-5.62 6.24-5.62a5.7 5.7 0 0 1 4.6 2.46c1-1.26 1.98-2.25 2.87-2.82A7.4 7.4 0 0 1 77.4 48Zm0 4c-.51 0-1.13.22-1.82.65-2.13 1.36-6.25 8.43-7.76 11.18a2.43 2.43 0 0 1-2.14 1.31c-1.54 0-2.75-1.53-.14-3.48 3.91-2.93 2.54-7.72.67-8.01a1.54 1.54 0 0 0-.24-.02c-1.7 0-2.45 2.93-2.45 2.93s-2.2 5.52-5.97 9.3c-3.78 3.77-3.98 6.8-1.22 10.83 1.87 2.75 5.47 3.58 9.15 3.58 3.82 0 7.73-.9 9.93-1.46.1-.03 13.45-3.8 11.76-7-.29-.54-.75-.76-1.34-.76-2.38 0-6.71 3.54-8.57 3.54-.42 0-.71-.17-.83-.6-.8-2.85 12.05-4.05 10.97-8.17-.19-.73-.7-1.02-1.44-1.02-3.14 0-10.2 5.53-11.68 5.53-.1 0-.19-.03-.23-.1-.74-1.2-.34-2.04 4.88-5.2 5.23-3.16 8.9-5.06 6.8-7.33-.23-.26-.57-.38-.98-.38-3.18 0-10.67 6.82-10.67 6.82s-2.02 2.1-3.24 2.1a.74.74 0 0 1-.68-.38c-.87-1.46 8.05-8.22 8.55-11.01.34-1.9-.24-2.85-1.31-2.85Z"/><path fill="#FFD21E" d="M56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z"/></svg>
-          </a>
+          <a href="mailto:connect.souro@gmail.com" class="mail-link">connect.souro@gmail.com</a>
         </div>
       </div>
 
-      <div class="hero-photo-wrap">
-        <div class="hero-photo-frame">
-          <img src="images/souro_website.jpeg" alt="Portrait of Sourabrata Mukherjee" class="hero-photo" />
+      <aside class="cover-aside" aria-label="Portrait and highlights">
+        <figure class="portrait">
+          <div class="portrait-frame"><img src="images/souro_website.jpeg" alt="Portrait of Sourabrata Mukherjee" width="1080" height="1350" fetchpriority="high" decoding="async" /></div>
+          <figcaption><b>Fig. 1.</b> The author, considering a second opinion.</figcaption>
+        </figure>
+
+        <div class="aside-notes">
+          <ul class="facts" aria-label="Highlights">
+            <li>PhD <i>·</i> Charles University</li>
+            <li>Microsoft Research <i>·</i> Postdoctoral Researcher</li>
+            <li>6+ years of ML engineering</li>
+            <li>8+ years of research experience</li>
+            <li>Reviewer <i>·</i> ACL, EMNLP, NeurIPS, ICLR</li>
+          </ul>
+
+          <ul class="socials" aria-label="Profiles">
+            <li><a href="mailto:connect.souro@gmail.com" aria-label="Email" title="Email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+            </a></li>
+            <li><a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.8 3.6A8 8 0 0 1 12 9a8 8 0 0 1 7.2 4.1L24 9.5z"/></svg>
+            </a></li>
+            <li><a href="https://github.com/souro" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+            </a></li>
+            <li><a href="https://www.linkedin.com/in/souro" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8h4.56v14H.22V8zm7.92 0h4.36v1.92h.06c.6-1.14 2.07-2.34 4.27-2.34 4.56 0 5.4 3 5.4 6.9V22h-4.56v-6.7c0-1.6-.03-3.66-2.23-3.66-2.23 0-2.57 1.74-2.57 3.54V22H8.14V8z"/></svg>
+            </a></li>
+            <li><a href="https://huggingface.co/Souro" target="_blank" rel="noopener" aria-label="Hugging Face" title="Hugging Face">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10.5" r="7.5"/><path d="M9 9.2v.6M15 9.2v.6M8.8 12.6c.8 1.5 2 2.2 3.2 2.2s2.4-.7 3.2-2.2"/><path d="M5.2 15.5c-1.3.5-2.2 1.6-2.2 3 0 1.6 1.5 2.5 3.4 2.5 1.6 0 2.9-.6 3.4-1.6M18.8 15.5c1.3.5 2.2 1.6 2.2 3 0 1.6-1.5 2.5-3.4 2.5-1.6 0-2.9-.6-3.4-1.6"/></svg>
+            </a></li>
+          </ul>
         </div>
-        <div class="hero-belt" aria-label="Highlights">
-          <div class="hero-belt-track" id="heroBelt"></div>
-        </div>
+      </aside>
+    </div>
+
+    <!-- IN THIS ISSUE: three headlines that jump to the plates -->
+    <nav class="issue row" aria-label="In this issue">
+      <p class="m mono-label">In this issue</p>
+      <ul class="b issue-list">
+        <li><a href="#plate-geometry"><span class="issue-v">EMNLP 2026</span><span class="issue-t">When AI judges all agree, are they right?</span><span class="issue-p">Plate 1</span></a></li>
+        <li><a href="#plate-actions"><span class="issue-v">COLM 2026 <i>·</i> Reviewers' Spotlight</span><span class="issue-t">Same question, another language, a different route</span><span class="issue-p">Plate 2</span></a></li>
+        <li><a href="#plate-benchmarks"><span class="issue-v">CHI 2026 <i>·</i> Honorable Mention</span><span class="issue-t">A health benchmark written by the people it serves</span><span class="issue-p">Plate 3</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ TABLE 1 (the six numbers) ============ -->
+<section class="table1-sec" aria-label="Table 1">
+  <div class="sheet">
+    <div class="row reveal">
+      <p class="m table-cap"><b>Table 1.</b> The short version.</p>
+      <div class="b">
+        <dl class="table1">
+          <div><dt>Peer-reviewed papers</dt><dd><span data-count="11">11</span><sup class="notout">*</sup></dd></div>
+          <div><dt>Years in industry ML</dt><dd><span data-count="6">6</span>+</dd></div>
+          <div><dt>Industry organisations</dt><dd><span data-count="6">6</span></dd></div>
+          <div><dt>Research labs worldwide</dt><dd><span data-count="4">4</span></dd></div>
+          <div><dt>Best Paper Awards</dt><dd><span data-count="2">2</span></dd></div>
+          <div><dt>Countries visited</dt><dd><span data-count="11">11</span></dd></div>
+        </dl>
+        <p class="table-note"><span class="notout">*</span> not out. Still batting.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ STATS ============ -->
-<section style="padding-top:0" class="reveal">
-  <div class="container wide">
-    <div class="stats">
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="11">11</span>+</div><div class="stat-label">Peer-reviewed papers</div></div>
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="6">6</span>+</div><div class="stat-label">Years in industry ML</div></div>
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="6">6</span></div><div class="stat-label">Industry organisations</div></div>
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="4">4</span></div><div class="stat-label">Research labs worldwide</div></div>
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="2">2</span></div><div class="stat-label">Best Paper Awards</div></div>
-      <div class="stat"><div class="stat-num"><span class="grad" data-count="11">11</span></div><div class="stat-label">Countries visited</div></div>
-    </div>
-  </div>
-</section>
+<!-- ============ § 01 ABSTRACT (about) ============ -->
+<section id="about" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 01 <span class="gloss" lang="bn">পরিচয়</span></p>
+      <div class="b">
+        <p class="eyebrow">Abstract</p>
+        <h2>How I got here</h2>
+      </div>
+    </header>
 
-<!-- ============ ABOUT ============ -->
-<section id="about" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">About</span>
-      <h2 class="section-title">How I got here</h2>
-    </div>
-    <div class="about-grid about">
-      <div>
+    <div class="row m-after reveal">
+      <aside class="m glance" aria-label="At a glance">
+        <h3 class="mono-label">At a glance</h3>
+        <dl>
+          <div><dt>Microsoft Research</dt><dd>Postdoctoral Researcher</dd></div>
+          <div><dt>Ph.D., Charles University</dt><dd>Computational Linguistics, Prague</dd></div>
+          <div><dt>Bengaluru, India</dt><dd>Open to Research &amp; Applied Scientist roles</dd></div>
+          <div><dt>6+ years in industry</dt><dd>Production ML engineering &amp; delivery</dd></div>
+          <div><dt>Languages</dt><dd>Bengali · English · Hindi · Czech · German</dd></div>
+        </dl>
+      </aside>
+      <div class="b prose abstract">
         <p>I am a <strong>postdoctoral researcher at Microsoft Research</strong>, working with <a href="https://www.microsoft.com/en-us/research/people/susitara/" target="_blank" rel="noopener">Sunayana Sitaram</a> and <a href="https://www.microsoft.com/en-us/research/people/kalikab/" target="_blank" rel="noopener">Kalika Bali</a> on language models, with a focus on <strong>LLM evaluation</strong>, multilingual &amp; cultural understanding, controllable generation, reasoning, and agentic systems.</p>
         <p>I completed my <strong>Ph.D. in Computational Linguistics</strong> at UFAL, <a href="https://cuni.cz/uken-1.html" target="_blank" rel="noopener">Charles University</a> in Prague, advised by <a href="https://ufal.mff.cuni.cz/ondrej-dusek" target="_blank" rel="noopener">Prof. Ondřej Dušek</a>. My dissertation, <em>Text Style Transfer using Neural Models</em>, develops methods for rewriting text under attribute constraints (formality, sentiment, politeness, toxicity) across high- and low-resource languages.</p>
         <p>Before the Ph.D., I spent <strong>6+ years</strong> shipping production ML and analytics systems as a machine-learning and software engineer, and I held research roles at <a href="https://www.tu-darmstadt.de/" target="_blank" rel="noopener">UKP Lab (TU Darmstadt)</a> with <a href="https://www.informatik.tu-darmstadt.de/ukp/ukp_home/head_ukp/index.en.jsp" target="_blank" rel="noopener">Prof. Iryna Gurevych</a>, <a href="https://mbzuai.ac.ae/" target="_blank" rel="noopener">MBZUAI</a> with <a href="https://mbzuai.ac.ae/study/faculty/monojit-choudhury/" target="_blank" rel="noopener">Prof. Monojit Choudhury</a>, <a href="http://panlingua.co.in/" target="_blank" rel="noopener">Panlingua</a>, and <a href="https://iisc.ac.in/" target="_blank" rel="noopener">IISc</a>. That combination is what I bring to applied research: publishable science that also survives contact with production constraints.</p>
       </div>
-      <aside class="about-card">
-        <h4>At a glance</h4>
-        <div class="fact">
-          <span class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg></span>
-          <span class="f-text"><strong>Microsoft Research</strong>Postdoctoral Researcher</span>
-        </div>
-        <div class="fact">
-          <span class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg></span>
-          <span class="f-text"><strong>Ph.D., Charles University</strong>Computational Linguistics, Prague</span>
-        </div>
-        <div class="fact">
-          <span class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.3-7-10a7 7 0 0 1 14 0c0 5.7-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span>
-          <span class="f-text"><strong>Bengaluru, India</strong>Open to Research &amp; Applied Scientist roles</span>
-        </div>
-        <div class="fact">
-          <span class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 8-8M14 7h7v7"/></svg></span>
-          <span class="f-text"><strong>6+ years in industry</strong>Production ML engineering &amp; delivery</span>
-        </div>
-        <div class="fact">
-          <span class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14M5 8a2 2 0 1 1 0-4h14a2 2 0 1 1 0 4M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg></span>
-          <span class="f-text"><strong>Languages</strong>Bengali · English · Hindi · Czech · German</span>
-        </div>
-      </aside>
     </div>
   </div>
 </section>
 
-<!-- ============ RESEARCH INTERESTS ============ -->
-<section id="research" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Research</span>
-      <h2 class="section-title">What I work on</h2>
-      <p class="section-lead">I work across the full lifecycle of a language model: <strong>training and aligning</strong> it (pre-training, full and parameter-efficient fine-tuning, RL policy optimisation), <strong>opening it up</strong> through mechanistic interpretability to understand what it actually computes, and <strong>evaluating it</strong> with LLM-as-Judge and human-grounded benchmarks that measure what models really do. On top of that, I build <strong>controllable generation</strong> methods to steer models across languages and keep them aligned with the context and constraints they are deployed under, so that language technology works for the world's languages, not only the few well-resourced ones.</p>
-    </div>
-    <div class="bento">
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12a9 9 0 1 1-6.2-8.5"/></svg></div>
-        <h3>LLM Evaluation &amp; LLM-as-Judge</h3>
-        <p>Reliable, human-aligned ways to measure what models actually do.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></div>
-        <h3>Controllable Text Generation</h3>
-        <p>Steering attributes: formality, sentiment, politeness, toxicity.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
-        <h3>Language Model Training &amp; Alignment</h3>
-        <p>Pre-training, fine-tuning (full &amp; PEFT), and RL policy optimisation (DPO, PPO, GRPO).</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
-        <h3>Multilingual &amp; Cultural NLP</h3>
-        <p>Models that respect linguistic and cultural diversity.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2zM9 22h6"/></svg></div>
-        <h3>Reasoning</h3>
-        <p>Probing and improving how models reason and stay consistent.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></div>
-        <h3>Agentic Development</h3>
-        <p>Tool-using agents and their cross-lingual robustness.</p>
-      </article>
-    </div>
+<!-- ============ § 02 SELECTED WORK (plates + publications) ============ -->
+<section id="work" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 02 <span class="gloss" lang="bn">কাজ</span></p>
+      <div class="b">
+        <p class="eyebrow">Selected work</p>
+        <h2>Four papers and a thesis, each with a short film</h2>
+        <p class="lead">Every plate carries an animated explainer of how the work goes, under a minute long. Press play, drag through it, or read it as steps.</p>
+      </div>
+    </header>
 
-    <div class="skill-groups">
-      <div class="skill-group">
-        <h4><span class="sg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></span>Model Training &amp; Adaptation</h4>
-        <div class="sg-pills">
-          <span>Full fine-tuning</span><span>PEFT / LoRA / QLoRA</span><span>Instruction tuning</span>
-          <span>Continued pre-training</span><span>Distributed training</span><span>DeepSpeed / FSDP</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h4><span class="sg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>Preference Optimization &amp; Alignment</h4>
-        <div class="sg-pills">
-          <span>DPO</span><span>PPO</span><span>GRPO</span><span>RLHF / RLAIF</span>
-          <span>Reward modelling</span><span>Post-training recipes</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h4><span class="sg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>Interpretability &amp; Evaluation</h4>
-        <div class="sg-pills">
-          <span>Mechanistic interpretability</span><span>Probing &amp; activation analysis</span><span>LLM-as-Judge</span>
-          <span>Benchmark design</span><span>Human evaluation</span><span>Uncertainty &amp; calibration</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h4><span class="sg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>Engineering &amp; Systems</h4>
-        <div class="sg-pills">
-          <span>Python</span><span>PyTorch</span><span>Hugging Face</span><span>vLLM</span>
-          <span>RAG &amp; agentic pipelines</span><span>Production ML at scale</span>
-        </div>
-      </div>
-    </div>
+    <!-- HOW TO ADD A PLATE
+         Copy one <article class="plate"> block, change the id, the margin lines, the title and the text.
+         The film mount is <figure class="film" data-film="KEY"></figure>; KEY must match a film script in
+         assets/js/films/KEY.js that is also listed at the bottom of this file. No film yet? Delete the
+         <figure> and the text takes the full width. An award goes in <span class="stamp">.
+         The player (assets/js/films/player.js) plays one film at a time and only once the reader has
+         stopped on it; add data-noauto to a mount to make that film wait for its Play button. In a title, wrap a hyphenated compound in <span class="nb"> so that it
+         never breaks at the hyphen. -->
 
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track" id="skillTrack">
-        <!-- duplicated in JS for seamless loop -->
+    <!-- Plate 1 -->
+    <article class="plate reveal" id="plate-geometry">
+      <header class="row plate-head">
+        <p class="m plate-no"><b>Plate 1</b><span>EMNLP 2026</span></p>
+        <div class="b">
+          <h3 class="plate-title">The Geometry of <span class="nb">LLM-as-Judge</span>: Why <span class="nb">Inter-LLM</span> Consensus Is Not Human Alignment</h3>
+        </div>
+      </header>
+      <div class="plate-spread">
+        <figure class="film" data-film="geometry"></figure>
+        <div class="plate-text">
+          <h4 class="mono-label">In plain words</h4>
+          <p class="plain">LLMs now grade other LLMs, and when the graders agree with one another, that agreement is taken as proof the grades are right. This paper turns every rater's scores into an arrow and measures the angles between them. Judges often agree with one another along a direction that people give little weight to.</p>
+          <dl class="keys">
+            <div><dt>42</dt><dd>LLM judges, set against 87,618 human labels in 8 languages</dd></div>
+            <div><dt>0.356 <small>vs</small> 0.357</dt><dd>judge-to-judge agreement beside human-to-human agreement, on linguistic acceptability</dd></div>
+            <div><dt>0.207</dt><dd>judge-to-human agreement on the same rubric: consensus, but not with people</dd></div>
+          </dl>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">arXiv 2606.03043</a>
+            <a href="files/pdf/Geometry_LLM_as_Judge_EMNLP26_Talk.pdf" target="_blank" rel="noopener">Slides</a>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Plate 2 -->
+    <article class="plate reveal" id="plate-actions">
+      <header class="row plate-head">
+        <p class="m plate-no"><b>Plate 2</b><span>COLM 2026</span><span class="stamp">Reviewers' Spotlight <i>·</i> Top 15%</span></p>
+        <div class="b">
+          <h3 class="plate-title">Actions Speak Louder than Words: Measuring <span class="nb">Cross-Lingual</span> Policy Retention in <span class="nb">Tool-Using</span> Agents</h3>
+        </div>
+      </header>
+      <div class="plate-spread">
+        <figure class="film" data-film="actions"></figure>
+        <div class="plate-text">
+          <h4 class="mono-label">In plain words</h4>
+          <p class="plain">Ask a tool-using agent the same question in two languages and it can reach the same right answer by very different routes. Multilingual tests usually grade only the final answer. This work measures the route, the sequence of tool calls, and how much of it survives a change of language.</p>
+          <dl class="keys">
+            <div><dt>41</dt><dd>languages, across 8 models and 6 parallel benchmarks</dd></div>
+            <div><dt>2.38M</dt><dd>rollouts over 5,776 tasks</dd></div>
+            <div><dt>71–73%</dt><dd>of their own action consistency survives a change of language in four frontier models, under greedy decoding (no random sampling)</dd></div>
+          </dl>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">arXiv 2608.11110</a>
+            <a href="files/pdf/Actions_Speak_Louder_COLM26_Talk.pdf" target="_blank" rel="noopener">Slides</a>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Plate 3 -->
+    <article class="plate reveal" id="plate-benchmarks">
+      <header class="row plate-head">
+        <p class="m plate-no"><b>Plate 3</b><span>CHI 2026</span><span class="stamp">Honorable Mention</span></p>
+        <div class="b">
+          <h3 class="plate-title">Building Benchmarks from the Ground Up: <span class="nb">Community-Centered</span> Evaluation of LLMs in Healthcare Chatbot Settings</h3>
+        </div>
+      </header>
+      <div class="plate-spread">
+        <figure class="film" data-film="benchmarks"></figure>
+        <div class="plate-text">
+          <h4 class="mono-label">In plain words</h4>
+          <p class="plain">What if the people a health chatbot serves wrote its exam, and graded it too? In this pipeline, civil-society organisations choose what to test, community data workers write the questions in their own languages, and the same community scores the answers. On Indian healthcare questions, AI judges gave near-ceiling scores while community raters used the whole scale.</p>
+          <dl class="keys">
+            <div><dt>810</dt><dd>questions in Hindi, Kannada and Malayalam, written by 15 native-speaker data workers</dd></div>
+            <div><dt>5</dt><dd>healthcare civil-society organisations set the topics and the rubric</dd></div>
+            <div><dt><i>r</i> ≈ 0.40 <small>vs</small> 0.13</dt><dd>the two AI judges agree with each other about three times more than they agree with the community</dd></div>
+          </dl>
+          <p class="plate-by">Joint work of eight authors, led by Hamna and Gayatri Bhat (equal first authors). I am the third author.</p>
+          <p class="links">
+            <a href="https://arxiv.org/abs/2509.24506" target="_blank" rel="noopener">arXiv 2509.24506</a>
+            <a href="https://doi.org/10.1145/3772318.3791172" target="_blank" rel="noopener">DOI</a>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Plate 4 -->
+    <article class="plate reveal" id="plate-honorifics">
+      <header class="row plate-head">
+        <p class="m plate-no"><b>Plate 4</b><span>EMNLP 2025</span></p>
+        <div class="b">
+          <h3 class="plate-title">Women, Infamous, and Exotic Beings: A&nbsp;Comparative Study of Honorific Usages in Wikipedia and LLMs for Bengali and Hindi</h3>
+        </div>
+      </header>
+      <div class="plate-spread">
+        <figure class="film" data-film="honorifics"></figure>
+        <div class="plate-text">
+          <h4 class="mono-label">In plain words</h4>
+          <p class="plain">In Hindi or Bengali you cannot write “she is a doctor” without deciding whether she gets an honorific: in Bengali, <span lang="bn">তিনি</span> (<em>tini</em>, respectful) or <span lang="bn">সে</span> (<em>shey</em>, plain). Tagging about 10,000 Wikipedia articles in each language, this paper finds that respect tracks fame, age, origin and gender, and that six LLMs do not reproduce Wikipedia's pattern.</p>
+          <dl class="keys">
+            <div><dt>10,000</dt><dd>single-entity Wikipedia articles per language: people, deities, animals and fictional characters</dd></div>
+            <div><dt>86.6% <small>/</small> 77.9%</dt><dd>of those articles use honorifics, in Bengali and in Hindi</dd></div>
+            <div><dt>+0.23 <small>/</small> −0.34</dt><dd>being female leans honorific in Bengali and plain in Hindi (regression coefficients). A tendency: most Hindi articles on women are still honorific.</dd></div>
+          </dl>
+          <p class="links">
+            <a href="https://aclanthology.org/2025.emnlp-main.966/" target="_blank" rel="noopener">ACL Anthology</a>
+            <a href="https://arxiv.org/abs/2501.03479" target="_blank" rel="noopener">arXiv 2501.03479</a>
+            <a href="https://github.com/souro/honorific-wiki-llm" target="_blank" rel="noopener">Code</a>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Plate 5 -->
+    <article class="plate reveal" id="plate-style">
+      <header class="row plate-head">
+        <p class="m plate-no"><b>Plate 5</b><span>Ph.D. thesis <i>·</i> Charles University, 2025</span><span class="stamp">Includes a Best Paper <i>·</i> BLP Workshop @ EMNLP 2023</span></p>
+        <div class="b">
+          <h3 class="plate-title">Text Style Transfer using Neural Models</h3>
+        </div>
+      </header>
+      <div class="plate-spread">
+        <figure class="film" data-film="style"></figure>
+        <div class="plate-text">
+          <h4 class="mono-label">In plain words</h4>
+          <p class="plain">Rewrite a sentence in another style while the meaning stays. The thesis trains models to change one attribute of a sentence (sentiment, politeness, toxicity) and keep the rest, with no paired examples or only a few hundred. It then builds paired data in ten languages and finds that standard scores barely agree with people, while a GPT-4 judge agrees far more. So who checks the judge? That question became the postdoc.</p>
+          <dl class="keys">
+            <div><dt>10</dt><dd>languages with 1,000 hand-built sentence pairs each: a corrected English set, re-created by native speakers in nine Indian languages</dd></div>
+            <div><dt>5 <small>of</small> 9</dt><dd>of the nine languages compared (English and eight Indian languages; Bangla was not in this comparison) where the best small dedicated system beats prompted GPT-3.5 on the paper's average score</dd></div>
+            <div><dt>0.32 <small>vs</small> 0.73</dt><dd>correlation with human ratings on English sentiment transfer: standard metrics beside GPT-4 as a judge</dd></div>
+          </dl>
+          <p class="links">
+            <a href="#earlier">The thesis-era papers</a>
+            <a href="https://aclanthology.org/2023.banglalp-1.5/" target="_blank" rel="noopener">Best Paper: Bangla style transfer</a>
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ---- Recent publications ---- -->
+    <div id="publications" class="subsec">
+      <header class="row sub-head reveal">
+        <p class="m sec-no">§ 02.1</p>
+        <div class="b">
+          <p class="eyebrow">Publications</p>
+          <h3 class="h-sub">Recent papers</h3>
+          <p class="lead">Recent and in-progress work on LLM evaluation, multilingual NLP, and agentic systems. The complete list lives on <a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>.</p>
+        </div>
+      </header>
+
+      <!-- HOW TO ADD A PUBLICATION
+           Copy one <li class="row bib-item"> block to the top of the list. The margin (class "m") holds the
+           badges: <span class="tag tag-award"> for an award, <span class="tag"> for the year,
+           <span class="tag tag-soon"> for "Communicated". The numbers are added automatically. -->
+      <ol class="bib reveal">
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag">2026</span></p>
+          <div class="b">
+            <h4 class="bib-title">The Geometry of <span class="nb">LLM-as-Judge</span>: Why <span class="nb">Inter-LLM</span> Consensus Is Not Human Alignment</h4>
+            <p class="bib-venue"><em>Proceedings of EMNLP 2026</em> <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">arXiv</a> <a href="#plate-geometry" class="to-plate">Plate 1</a></p>
+          </div>
+        </li>
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag tag-award">★ Reviewers' Spotlight <i>·</i> Top 15%</span><span class="tag">2026</span></p>
+          <div class="b">
+            <h4 class="bib-title">Actions Speak Louder than Words: Measuring <span class="nb">Cross-Lingual</span> Policy Retention in <span class="nb">Tool-Using</span> Agents</h4>
+            <p class="bib-venue"><em>Proceedings of COLM 2026</em> <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">arXiv</a> <a href="#plate-actions" class="to-plate">Plate 2</a></p>
+          </div>
+        </li>
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag tag-award">★ Honorable Mention</span><span class="tag">2026</span></p>
+          <div class="b">
+            <h4 class="bib-title">Building Benchmarks from the Ground Up: <span class="nb">Community-Centered</span> Evaluation of LLMs in Healthcare Chatbot Settings</h4>
+            <p class="bib-venue"><em>Proceedings of CHI 2026</em> <a href="https://arxiv.org/abs/2509.24506" target="_blank" rel="noopener">arXiv</a> <a href="https://doi.org/10.1145/3772318.3791172" target="_blank" rel="noopener">DOI</a> <a href="#plate-benchmarks" class="to-plate">Plate 3</a></p>
+          </div>
+        </li>
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag">2025</span></p>
+          <div class="b">
+            <h4 class="bib-title">Women, Infamous, and Exotic Beings: A&nbsp;Comparative Study of Honorific Usages in Wikipedia and LLMs for Bengali and Hindi</h4>
+            <p class="bib-venue"><em>Proceedings of EMNLP 2025</em> <a href="https://aclanthology.org/2025.emnlp-main.966/" target="_blank" rel="noopener">ACL Anthology</a> <a href="https://arxiv.org/abs/2501.03479" target="_blank" rel="noopener">arXiv</a> <a href="https://github.com/souro/honorific-wiki-llm" target="_blank" rel="noopener">Code</a> <a href="#plate-honorifics" class="to-plate">Plate 4</a></p>
+          </div>
+        </li>
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag tag-soon">Communicated</span></p>
+          <div class="b">
+            <h4 class="bib-title">Opening the Judge: What LLM Evaluators Compute but Do Not Report</h4>
+          </div>
+        </li>
+        <li class="row bib-item">
+          <p class="m bib-tags"><span class="tag tag-soon">Communicated</span></p>
+          <div class="b">
+            <h4 class="bib-title">Evaluation Is Training: Confidence Outruns Correctness When the Judge Is the Target</h4>
+          </div>
+        </li>
+      </ol>
+
+      <div class="row reveal">
+        <div class="b">
+          <a class="more" href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">View all on Google Scholar <span aria-hidden="true">→</span></a>
+
+          <!-- Earlier papers. To add one: copy an <li>, keep the order newest first. -->
+          <details class="fold" id="earlier">
+            <summary>Earlier work: text style transfer and more (2022–2025)</summary>
+            <ul class="earlier">
+              <li><a href="https://aclanthology.org/2025.naacl-srw.41/" target="_blank" rel="noopener">Evaluating Text Style Transfer Evaluation: Are There Any Reliable Metrics?</a> <span class="ev">NAACL SRW, 2025</span></li>
+              <li><a href="https://aclanthology.org/2024.inlg-main.42/" target="_blank" rel="noopener">Are Large Language Models Actually Good at Text Style Transfer?</a> <span class="ev">INLG, 2024</span></li>
+              <li><a href="https://aclanthology.org/2024.inlg-main.41/" target="_blank" rel="noopener">Multilingual Text Style Transfer: Datasets &amp; Models for Indian Languages</a> <span class="ev">INLG, 2024</span></li>
+              <li><a href="https://arxiv.org/abs/2407.14822" target="_blank" rel="noopener">Text Style Transfer: An Introductory Overview</a> <span class="ev">arXiv, 2024</span></li>
+              <li><a href="https://arxiv.org/abs/2407.16737" target="_blank" rel="noopener">A Survey of Text Style Transfer: Applications and Ethical Implications</a> <span class="ev">arXiv, 2024</span></li>
+              <li><a href="https://aclanthology.org/2023.banglalp-1.5/" target="_blank" rel="noopener">Low-Resource Text Style Transfer for Bangla: Data &amp; Models</a> <span class="ev">BLP Workshop at EMNLP, 2023</span> <span class="tag tag-award">★ Best Paper</span></li>
+              <li><a href="https://aclanthology.org/2023.icon-1.13/" target="_blank" rel="noopener">Text Detoxification as Style Transfer in English and Hindi</a> <span class="ev">ICON, 2023</span></li>
+              <li><a href="https://aclanthology.org/2023.inlg-main.27/" target="_blank" rel="noopener">Leveraging Low-resource Parallel Data for Text Style Transfer</a> <span class="ev">INLG, 2023</span></li>
+              <li><a href="https://aclanthology.org/2023.eacl-srw.9/" target="_blank" rel="noopener">Polite Chatbot: A Text Style Transfer Application</a> <span class="ev">EACL SRW, 2023</span></li>
+              <li><a href="https://aclanthology.org/2023.yrrsds-1.16/" target="_blank" rel="noopener">Stylized Dialog Response Generation</a> <span class="ev">YRRSDS, 2023</span></li>
+              <li><a href="https://aclanthology.org/2023.banglalp-1.27/" target="_blank" rel="noopener">UFAL-ULD at BLP-2023 Task 1 (violence detection)</a> <span class="ev">BLP Workshop at EMNLP, 2023</span></li>
+              <li><a href="https://aclanthology.org/2023.banglalp-1.45/" target="_blank" rel="noopener">UFAL-ULD at BLP-2023 Task 2 (sentiment)</a> <span class="ev">BLP Workshop at EMNLP, 2023</span></li>
+              <li><a href="https://arxiv.org/abs/2312.14708" target="_blank" rel="noopener">Balancing the Style-Content Trade-Off in Sentiment Transfer Using Polarity-Aware Denoising</a> <span class="ev">TSD, 2022</span></li>
+            </ul>
+          </details>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ PUBLICATIONS ============ -->
-<section id="publications" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Publications</span>
-      <h2 class="section-title">Recent papers</h2>
-      <p class="section-lead">Recent and in-progress work on LLM evaluation, multilingual NLP, and agentic systems. The complete list lives on <a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>.</p>
+<!-- ============ § 03 RESEARCH ============ -->
+<section id="research" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 03 <span class="gloss" lang="bn">গবেষণা</span></p>
+      <div class="b">
+        <p class="eyebrow">Research</p>
+        <h2>What I work on</h2>
+      </div>
+    </header>
+
+    <div class="row reveal">
+      <div class="b prose">
+        <p class="statement">I work across the full lifecycle of a language model: <strong>training and aligning</strong> it (pre-training, full and parameter-efficient fine-tuning, RL policy optimisation), <strong>opening it up</strong> through mechanistic interpretability to understand what it actually computes, and <strong>evaluating it</strong> with LLM-as-Judge and human-grounded benchmarks that measure what models really do. On top of that, I build <strong>controllable generation</strong> methods to steer models across languages and keep them aligned with the context and constraints they are deployed under, so that language technology works for the world's languages, not only the few well-resourced ones.</p>
+      </div>
     </div>
 
-    <div class="pub-list">
-      <article class="pub">
-        <div class="pub-num">01</div>
-        <div>
-          <h3 class="pub-title">The Geometry of LLM-as-Judge: Why Inter-LLM Consensus Is Not Human Alignment</h3>
-          <div class="pub-venue"><em>Proceedings of EMNLP 2026</em><span class="pub-badge year">2026</span><a class="pub-link" href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">arXiv</a></div>
-        </div>
-      </article>
-      <article class="pub">
-        <div class="pub-num">02</div>
-        <div>
-          <h3 class="pub-title">Actions Speak Louder than Words: Measuring Cross-Lingual Policy Retention in Tool-Using Agents</h3>
-          <div class="pub-venue"><em>Proceedings of COLM 2026</em><span class="pub-badge award">★ Reviewers' Spotlight · Top 15%</span><span class="pub-badge year">2026</span><a class="pub-link" href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">arXiv</a></div>
-        </div>
-      </article>
-      <article class="pub">
-        <div class="pub-num">03</div>
-        <div>
-          <h3 class="pub-title">Building Benchmarks from the Ground Up: Community-Centered Evaluation of LLMs in Healthcare Chatbot Settings</h3>
-          <div class="pub-venue"><em>Proceedings of CHI 2026</em><span class="pub-badge award">★ Honorable Mention</span><span class="pub-badge year">2026</span></div>
-        </div>
-      </article>
-      <article class="pub">
-        <div class="pub-num">04</div>
-        <div>
-          <h3 class="pub-title">Women, Infamous, and Exotic Beings: A Comparative Study of Honorific Usages in Wikipedia and LLMs for Bengali and Hindi</h3>
-          <div class="pub-venue"><em>Proceedings of EMNLP 2025</em><span class="pub-badge year">2025</span></div>
-        </div>
-      </article>
-      <article class="pub">
-        <div class="pub-num">05</div>
-        <div>
-          <h3 class="pub-title">Opening the Judge: What LLM Evaluators Compute but Do Not Report</h3>
-          <div class="pub-venue"><span class="pub-badge soon">Communicated</span></div>
-        </div>
-      </article>
-      <article class="pub">
-        <div class="pub-num">06</div>
-        <div>
-          <h3 class="pub-title">Evaluation Is Training: Confidence Outruns Correctness When the Judge Is the Target</h3>
-          <div class="pub-venue"><span class="pub-badge soon">Communicated</span></div>
-        </div>
-      </article>
+    <!-- the lifecycle rail: four stops taken from the statement above -->
+    <div class="row reveal">
+      <p class="m mono-label">The lifecycle</p>
+      <ol class="b rail" aria-label="The lifecycle of a language model">
+        <li><b>Train</b><span>and align</span></li>
+        <li><b>Open up</b><span>interpretability</span></li>
+        <li><b>Evaluate</b><span>judges and people</span></li>
+        <li><b>Steer</b><span>controllable generation</span></li>
+      </ol>
     </div>
 
-    <a class="view-all" href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">
-      View all on Google Scholar
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </a>
+    <div class="row reveal">
+      <p class="m mono-label">Six areas</p>
+      <ol class="b areas">
+        <li><h3>LLM Evaluation &amp; <span class="nb">LLM-as-Judge</span></h3><p>Reliable, human-aligned ways to measure what models actually do.</p></li>
+        <li><h3>Controllable Text Generation</h3><p>Steering attributes: formality, sentiment, politeness, toxicity.</p></li>
+        <li><h3>Language Model Training &amp; Alignment</h3><p>Pre-training, fine-tuning (full &amp; PEFT), and RL policy optimisation (DPO, PPO, GRPO).</p></li>
+        <li><h3>Multilingual &amp; Cultural NLP</h3><p>Models that respect linguistic and cultural diversity.</p></li>
+        <li><h3>Reasoning</h3><p>Probing and improving how models reason and stay consistent.</p></li>
+        <li><h3>Agentic Development</h3><p>Tool-using agents and their cross-lingual robustness.</p></li>
+      </ol>
+    </div>
+
+    <div class="row reveal">
+      <p class="m mono-label">Glossary of tools</p>
+      <div class="b">
+        <!-- A token is written <span><i>text</i></span>, with a space between tokens. The outer span keeps a token
+             together on a line; the inner one carries the highlight, so a long token that has to wrap still hugs its words. -->
+        <div class="glossary">
+          <div>
+            <h3>Model Training &amp; Adaptation</h3>
+            <p class="tokens"><span><i>Full fine-tuning</i></span> <span><i>PEFT / LoRA / QLoRA</i></span> <span><i>Instruction tuning</i></span> <span><i>Continued pre-training</i></span> <span><i>Distributed training</i></span> <span><i>DeepSpeed / FSDP</i></span></p>
+          </div>
+          <div>
+            <h3>Preference Optimization &amp; Alignment</h3>
+            <p class="tokens"><span><i>DPO</i></span> <span><i>PPO</i></span> <span><i>GRPO</i></span> <span><i>RLHF / RLAIF</i></span> <span><i>Reward modelling</i></span> <span><i>Post-training recipes</i></span></p>
+          </div>
+          <div>
+            <h3>Interpretability &amp; Evaluation</h3>
+            <p class="tokens"><span><i>Mechanistic interpretability</i></span> <span><i>Probing &amp; activation analysis</i></span> <span><i>LLM-as-Judge</i></span> <span><i>Benchmark design</i></span> <span><i>Human evaluation</i></span> <span><i>Uncertainty &amp; calibration</i></span></p>
+          </div>
+          <div>
+            <h3>Engineering &amp; Systems</h3>
+            <p class="tokens"><span><i>Python</i></span> <span><i>PyTorch</i></span> <span><i>Hugging Face</i></span> <span><i>vLLM</i></span> <span><i>RAG &amp; agentic pipelines</i></span> <span><i>Production ML at scale</i></span></p>
+          </div>
+        </div>
+        <p class="tokens tokens-also"><b>See also</b> <span><i>LLM post-training</i></span> <span><i>RLHF / Alignment</i></span> <span><i>Evaluation</i></span> <span><i>Multilingual NLP</i></span> <span><i>Agentic systems</i></span> <span><i>Transformers</i></span></p>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ============ EXPERIENCE ============ -->
-<section id="experience" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Experience</span>
-      <h2 class="section-title">Research &amp; software development</h2>
+<!-- ============ § 04 JOURNEY (experience + education) ============ -->
+<section id="experience" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 04 <span class="gloss" lang="bn">যাত্রা</span></p>
+      <div class="b">
+        <p class="eyebrow">Journey <i>·</i> Experience</p>
+        <h2>Research &amp; software development</h2>
+        <p class="lead"><span class="only-wide">Set as a parallel corpus: a research track and an industry track, aligned by year.</span><span class="only-narrow">Research and industry roles in one list, tagged by track.</span></p>
+      </div>
+    </header>
+
+    <!-- HOW TO ADD A ROLE
+         Copy one <li>. class="seg seg-r" puts it on the Research track, "seg seg-i" on the Industry track.
+         Keep the list newest first. Add class "now" to the current role. -->
+    <div class="corpus-wrap reveal">
+      <div class="corpus-head" aria-hidden="true"><span>Research</span><span>Year</span><span>Industry</span></div>
+      <ol class="corpus">
+        <li class="seg seg-r now">
+          <span class="seg-year">2025–present</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Postdoctoral Researcher <span class="seg-org">·&nbsp;Microsoft Research</span></p><p class="seg-detail">Multilingual NLP, LLM evaluation, and controllable generation for Language AI.</p></div>
+        </li>
+        <li class="seg seg-r">
+          <span class="seg-year">2024–2025</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Visiting Researcher <span class="seg-org">·&nbsp;MBZUAI</span></p><p class="seg-detail">Cultural and cross-lingual dimensions of large language models, with Prof. Monojit Choudhury.</p></div>
+        </li>
+        <li class="seg seg-r">
+          <span class="seg-year">2019–2025</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Ph.D. Researcher <span class="seg-org">·&nbsp;UFAL, Charles University</span></p><p class="seg-detail">Research on Text Style Transfer with neural language models. Advisor: Prof. Ondřej Dušek.</p></div>
+        </li>
+        <li class="seg seg-r">
+          <span class="seg-year">2022</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Research Intern <span class="seg-org">·&nbsp;Panlingua Language Processing</span></p><p class="seg-detail">Low-resource machine translation for Indian languages.</p></div>
+        </li>
+        <li class="seg seg-r">
+          <span class="seg-year">2018–2019</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Research Assistant <span class="seg-org">·&nbsp;UKP Lab, TU Darmstadt</span></p><p class="seg-detail">Context detection for scientific data-to-text generation.</p></div>
+        </li>
+        <li class="seg seg-r">
+          <span class="seg-year">2018</span>
+          <div class="seg-body"><span class="seg-track">Research</span><p class="seg-role">Data Science Visiting Intern <span class="seg-org">·&nbsp;Indian Institute of Science (IISc)</span></p><p class="seg-detail">Time-series forecasting and predictive analytics.</p></div>
+        </li>
+        <li class="seg-switch"><em aria-hidden="true"><span class="arr-col">↑ </span>research<span class="arr-row"> ←</span></em><span aria-hidden="true">2019</span><em aria-hidden="true"><span class="arr-row">← </span>industry<span class="arr-col"> ↓</span></em><span class="sr-only">2019: the switch from industry to research.</span></li>
+        <li class="seg seg-i">
+          <span class="seg-year">2016–2019</span>
+          <div class="seg-body"><span class="seg-track">Industry</span><p class="seg-role">Senior ML Engineer → AI Tech Lead <span class="seg-org">·&nbsp;Tricon Infotech</span></p><p class="seg-detail">Product- and domain-specific recommendation engine at scale.</p></div>
+        </li>
+        <li class="seg seg-i">
+          <span class="seg-year">2016</span>
+          <div class="seg-body"><span class="seg-track">Industry</span><p class="seg-role">Senior Big Data Engineer <span class="seg-org">·&nbsp;Avaya</span></p><p class="seg-detail">Log-analysis pipeline with optimized storage and real-time monitoring.</p></div>
+        </li>
+        <li class="seg seg-i">
+          <span class="seg-year">2015–2016</span>
+          <div class="seg-body"><span class="seg-track">Industry</span><p class="seg-role">Senior Analytics Engineer <span class="seg-org">·&nbsp;o9 Solutions</span></p><p class="seg-detail">Scalable enterprise planning recommendation framework.</p></div>
+        </li>
+        <li class="seg seg-i">
+          <span class="seg-year">2014–2015</span>
+          <div class="seg-body"><span class="seg-track">Industry</span><p class="seg-role">Software → Senior Software Engineer <span class="seg-org">·&nbsp;Amdocs</span></p><p class="seg-detail">Recommendation engine and search for e-commerce platforms.</p></div>
+        </li>
+      </ol>
     </div>
-    <ul class="timeline">
-      <li class="current">
-        <div class="exp-row"><p class="exp-role">Postdoctoral Researcher <span class="exp-org">· Microsoft Research</span></p><span class="exp-date">2025–present</span></div>
-        <p class="exp-detail">Multilingual NLP, LLM evaluation, and controllable generation for Language AI.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Visiting Researcher <span class="exp-org">· MBZUAI</span></p><span class="exp-date">2024–2025</span></div>
-        <p class="exp-detail">Cultural and cross-lingual dimensions of large language models, with Prof. Monojit Choudhury.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Ph.D. Researcher <span class="exp-org">· UFAL, Charles University</span></p><span class="exp-date">2019–2025</span></div>
-        <p class="exp-detail">Research on Text Style Transfer with neural language models. Advisor: Prof. Ondřej Dušek.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Research Intern <span class="exp-org">· Panlingua Language Processing</span></p><span class="exp-date">2022</span></div>
-        <p class="exp-detail">Low-resource machine translation for Indian languages.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Research Assistant <span class="exp-org">· UKP Lab, TU Darmstadt</span></p><span class="exp-date">2018–2019</span></div>
-        <p class="exp-detail">Context detection for scientific data-to-text generation.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Data Science Visiting Intern <span class="exp-org">· Indian Institute of Science (IISc)</span></p><span class="exp-date">2018</span></div>
-        <p class="exp-detail">Time-series forecasting and predictive analytics.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Senior ML Engineer → AI Tech Lead <span class="exp-org">· Tricon Infotech</span></p><span class="exp-date">2016–2019</span></div>
-        <p class="exp-detail">Product- and domain-specific recommendation engine at scale.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Senior Big Data Engineer <span class="exp-org">· Avaya</span></p><span class="exp-date">2016</span></div>
-        <p class="exp-detail">Log-analysis pipeline with optimized storage and real-time monitoring.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Senior Analytics Engineer <span class="exp-org">· o9 Solutions</span></p><span class="exp-date">2015–2016</span></div>
-        <p class="exp-detail">Scalable enterprise planning recommendation framework.</p>
-      </li>
-      <li>
-        <div class="exp-row"><p class="exp-role">Software → Senior Software Engineer <span class="exp-org">· Amdocs</span></p><span class="exp-date">2014–2015</span></div>
-        <p class="exp-detail">Recommendation engine and search for e-commerce platforms.</p>
-      </li>
+
+    <!-- ---- Education ---- -->
+    <div id="education" class="subsec">
+      <header class="row sub-head reveal">
+        <p class="m sec-no">§ 04.1</p>
+        <div class="b">
+          <p class="eyebrow">Education</p>
+          <h3 class="h-sub">Academic background</h3>
+        </div>
+      </header>
+
+      <div class="degrees reveal">
+        <article class="row degree">
+          <p class="m meta">2019–2025<span>Prague, Czechia</span></p>
+          <div class="b">
+            <h4>Ph.D. in Computational Linguistics <span class="org">· Charles University</span></h4>
+            <ul>
+              <li><strong>Thesis:</strong> Text Style Transfer using Neural Models</li>
+              <li><strong>Advisor:</strong> Prof. Ondřej Dušek</li>
+            </ul>
+          </div>
+        </article>
+        <article class="row degree">
+          <p class="m meta">2011–2013<span>Durgapur, India</span></p>
+          <div class="b">
+            <h4>M.Tech in Computer Science &amp; Engineering <span class="org">· NIT Durgapur</span></h4>
+            <ul>
+              <li><strong>GPA:</strong> 9.06 / 10</li>
+              <li><strong>Thesis:</strong> Real-world multi-objective optimization using evolutionary algorithms</li>
+              <li>Among the top-ranked students of the class</li>
+            </ul>
+          </div>
+        </article>
+        <article class="row degree">
+          <p class="m meta">2007–2011<span>Kolkata, India</span></p>
+          <div class="b">
+            <h4>B.Tech in Computer Science &amp; Engineering <span class="org">· WBUT</span></h4>
+            <ul>
+              <li><strong>GPA:</strong> 8.79 / 10</li>
+              <li><strong>Project:</strong> Random number generation using Monte Carlo methods</li>
+              <li>Graduated as college topper</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="row reveal">
+        <p class="m mono-label">Certificates</p>
+        <p class="b certs"><span>Generative AI with LLMs</span><span>Deep Neural Networks &amp; Tuning</span><span>Machine Learning &amp; Statistics</span><span class="via">via Coursera</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ § 05 HONOURS & SERVICE ============ -->
+<section id="awards" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 05 <span class="gloss" lang="bn">সম্মান</span></p>
+      <div class="b">
+        <p class="eyebrow">Honours</p>
+        <h2>Awards &amp; grants</h2>
+      </div>
+    </header>
+
+    <div class="honours reveal">
+      <article class="row honour">
+        <p class="m meta">2023 · EMNLP</p>
+        <div class="b"><h3>Best Paper Award · BLP Workshop</h3><p>For <em>Low-Resource Text Style Transfer for Bangla</em>.</p></div>
+      </article>
+      <article class="row honour">
+        <p class="m meta">Charles University</p>
+        <div class="b"><h3>CU Grant Agency Award · as PI</h3><p>Charles University Grant Agency research grant, led as Principal Investigator.</p></div>
+      </article>
+      <article class="row honour">
+        <p class="m meta">Amdocs · Tricon Infotech</p>
+        <div class="b"><h3>Star Employee of the Year</h3><p>Recognised for outstanding contribution at two organisations.</p></div>
+      </article>
+      <article class="row honour">
+        <p class="m meta">National · India</p>
+        <div class="b"><h3>National Winner · IBM Tech Competition</h3><p>National-level technical competition organised by IBM.</p></div>
+      </article>
+    </div>
+
+    <div class="row service reveal">
+      <p class="m mono-label">Service</p>
+      <div class="b">
+        <h3>Academic service</h3>
+        <p>Reviewer for leading NLP and machine-learning venues.</p>
+        <ul class="venues" aria-label="Reviewer venues"><li>ACL</li><li>EMNLP</li><li>NeurIPS</li><li>ICLR</li><li>COLM</li><li>INLG</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ § 06 DISPATCHES (news) ============ -->
+<section id="news" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 06 <span class="gloss" lang="bn">খবর</span></p>
+      <div class="b">
+        <p class="eyebrow">Dispatches</p>
+        <h2>Recent updates</h2>
+      </div>
+    </header>
+
+    <!-- HOW TO ADD A NEWS ITEM
+         Copy one <li class="row"> to the top of the first list (year in the margin, text in the body), and move
+         the last visible item into the "Earlier dispatches" list below so that six stay in view. -->
+    <ul class="log reveal">
+      <li class="row"><span class="m log-date">2026</span><p class="b">Presented <em>The Geometry of <span class="nb">LLM-as-Judge</span></em> at <strong>EMNLP 2026</strong> in Budapest. <span class="nb"><a href="#talks">Slides</a> · <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">arXiv</a></span></p></li>
+      <li class="row"><span class="m log-date">2026</span><p class="b">Presented <em>Actions Speak Louder than Words</em> at <strong>COLM 2026</strong> in San Francisco. <span class="nb"><a href="#talks">Slides</a> · <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">arXiv</a></span></p></li>
+      <li class="row"><span class="m log-date">2026</span><p class="b">Gave a talk at <strong>Microsoft Research</strong> on <em class="nb">LLM-as-a-Judge</em>, covering evaluator diagnosis, interpretability, and judge-aware optimisation. <a href="#talks">Slides</a>.</p></li>
+      <li class="row"><span class="m log-date">2026</span><p class="b"><em>The Geometry of <span class="nb">LLM-as-Judge</span></em> accepted to <strong>EMNLP 2026</strong>.</p></li>
+      <li class="row"><span class="m log-date">2026</span><p class="b"><em>Actions Speak Louder than Words</em> accepted to <strong>COLM 2026</strong> with a <strong>Reviewers' Spotlight</strong> (top 15% of accepted papers), with a strong accept.</p></li>
+      <li class="row"><span class="m log-date">2026</span><p class="b"><em>Building Benchmarks from the Ground Up</em> received an <strong>Honorable Mention</strong> at CHI 2026.</p></li>
     </ul>
-  </div>
-</section>
-
-<!-- ============ EDUCATION ============ -->
-<section id="education" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Education</span>
-      <h2 class="section-title">Academic background</h2>
-    </div>
-    <div class="tile-list">
-      <div class="tile edu-card">
-        <div class="tile-meta">2019–2025 · Prague, Czechia</div>
-        <h3>Ph.D. in Computational Linguistics · Charles University</h3>
-        <ul class="edu-bullets">
-          <li><strong>Thesis:</strong> Text Style Transfer using Neural Models</li>
-          <li><strong>Advisor:</strong> Prof. Ondřej Dušek</li>
-        </ul>
+    <div class="row reveal">
+      <div class="b">
+        <details class="fold fold-log">
+          <summary>Earlier dispatches (2023–2025)</summary>
+          <ul class="log log-inner">
+            <li><span class="log-date">2025</span><p>Joined <strong>Microsoft Research</strong> as a postdoctoral researcher, working on language AI, multilingual evaluation, and controllable generation.</p></li>
+            <li><span class="log-date">2025</span><p>Successfully defended my Ph.D. thesis <em>“Text Style Transfer using Neural Models”</em> at Charles University, Prague.</p></li>
+            <li><span class="log-date">2025</span><p>Paper on honorific usage in Wikipedia and LLMs for Bengali &amp; Hindi accepted to <strong>EMNLP 2025</strong>.</p></li>
+            <li><span class="log-date">2024</span><p>Visiting researcher at <strong>MBZUAI</strong> (Abu Dhabi) on culture-aware LLMs with Prof. Monojit Choudhury.</p></li>
+            <li><span class="log-date">2023</span><p><strong>Best Paper Award</strong> at the BLP Workshop, EMNLP 2023, for low-resource Bangla style transfer.</p></li>
+          </ul>
+        </details>
       </div>
-      <div class="tile edu-card">
-        <div class="tile-meta">2011–2013 · Durgapur, India</div>
-        <h3>M.Tech in Computer Science &amp; Engineering · NIT Durgapur</h3>
-        <ul class="edu-bullets">
-          <li><strong>GPA:</strong> 9.06 / 10</li>
-          <li><strong>Thesis:</strong> Real-world multi-objective optimization using evolutionary algorithms</li>
-          <li>Among the top-ranked students of the class</li>
-        </ul>
-      </div>
-      <div class="tile edu-card">
-        <div class="tile-meta">2007–2011 · Kolkata, India</div>
-        <h3>B.Tech in Computer Science &amp; Engineering · WBUT</h3>
-        <ul class="edu-bullets">
-          <li><strong>GPA:</strong> 8.79 / 10</li>
-          <li><strong>Project:</strong> Random number generation using Monte Carlo methods</li>
-          <li>Graduated as college topper</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="cert-row">
-      <span class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>Generative AI with LLMs</span>
-      <span class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>Deep Neural Networks &amp; Tuning</span>
-      <span class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>Machine Learning &amp; Statistics</span>
-      <span class="cert" style="color:var(--ink-mute)">via Coursera</span>
     </div>
   </div>
 </section>
 
-<!-- ============ AWARDS ============ -->
-<section id="awards" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Honours</span>
-      <h2 class="section-title">Awards &amp; grants</h2>
+<!-- ============ § 07 TALKS ============ -->
+<section id="talks" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 07 <span class="gloss" lang="bn">বক্তৃতা</span></p>
+      <div class="b">
+        <p class="eyebrow">Talks &amp; slides</p>
+        <h2>Talks</h2>
+        <p class="lead">Conference presentations and invited talks, with slides for each.</p>
+      </div>
+    </header>
+
+    <!-- HOW TO ADD A TALK
+         Copy one <article class="deck"> block. Put the title slide in images/ (16:9 PNG), the PDF in files/pdf/,
+         and update the tag, title, description, the three meta items and the two links. -->
+    <div class="row">
+      <p class="m mono-label">Contact sheet<span class="m-sub">four decks</span></p>
+      <div class="b decks">
+        <article class="deck reveal">
+          <a class="deck-cover" href="files/pdf/Geometry_LLM_as_Judge_EMNLP26_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the EMNLP 2026 talk slides">
+            <img src="images/talk_geometry_cover.png" alt="Title slide of the EMNLP 2026 talk on the geometry of LLM-as-Judge" loading="lazy" width="945" height="532" />
+          </a>
+          <p class="deck-tag"><b>T1</b> EMNLP 2026</p>
+          <h3>The Geometry of <span class="nb">LLM-as-Judge</span>: Why <span class="nb">Inter-LLM</span> Consensus Is Not Human Alignment</h3>
+          <p class="deck-desc">Conference presentation showing that when LLM judges agree with one another, they are not thereby agreeing with people: measured across 42 judges, 8 languages, and 87,618 human labels on Indic benchmarks.</p>
+          <ul class="deck-meta"><li>13 slides</li><li>Budapest, Hungary</li><li>October 2026</li></ul>
+          <p class="links">
+            <a href="files/pdf/Geometry_LLM_as_Judge_EMNLP26_Talk.pdf" target="_blank" rel="noopener">View slides</a>
+            <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">Read the paper</a>
+          </p>
+        </article>
+
+        <article class="deck reveal">
+          <a class="deck-cover" href="files/pdf/Actions_Speak_Louder_COLM26_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the COLM 2026 talk slides">
+            <img src="images/talk_actions_cover.png" alt="Title slide of the COLM 2026 talk on cross-lingual policy retention" loading="lazy" width="945" height="532" />
+          </a>
+          <p class="deck-tag"><b>T2</b> COLM 2026</p>
+          <h3>Actions Speak Louder than Words: Measuring <span class="nb">Cross-Lingual</span> Policy Retention in <span class="nb">Tool-Using</span> Agents</h3>
+          <p class="deck-desc">Conference presentation on whether tool-using agents keep the same policy when the language changes: 8 models, 6 benchmarks, 41 languages, and 2.38M rollouts. Received a Reviewers' Spotlight (top 15% of accepted papers).</p>
+          <ul class="deck-meta"><li>13 slides</li><li>San Francisco, USA</li><li>October 2026</li></ul>
+          <p class="links">
+            <a href="files/pdf/Actions_Speak_Louder_COLM26_Talk.pdf" target="_blank" rel="noopener">View slides</a>
+            <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">Read the paper</a>
+          </p>
+        </article>
+
+        <article class="deck reveal">
+          <a class="deck-cover" href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the LLM-as-a-Judge talk slides">
+            <img src="images/talk_laj_cover.png" alt="Title slide of the LLM-as-a-Judge talk" loading="lazy" width="945" height="532" />
+          </a>
+          <p class="deck-tag"><b>T3</b> Research talk</p>
+          <h3><span class="nb">LLM-as-a-Judge</span>: diagnosing the evaluator, opening it up, recovering a better answer</h3>
+          <p class="deck-desc">A talk given at <strong>Microsoft Research</strong> on my work around LLM-based evaluation: why agreement between judges is not the same as agreement with people, what evaluators actually compute but never report, and what happens when the judge itself becomes the optimisation target.</p>
+          <ul class="deck-meta"><li>47 slides</li><li>Microsoft Research</li><li>2026</li></ul>
+          <p class="links">
+            <a href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" target="_blank" rel="noopener">View slides</a>
+            <a href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" download>Download</a>
+          </p>
+        </article>
+
+        <article class="deck reveal">
+          <a class="deck-cover" href="files/pdf/Sourabrata_Research_Overview.pdf" target="_blank" rel="noopener" aria-label="Open the research overview slides">
+            <img src="images/talk_overview_cover.png" alt="Title slide of the research overview deck" loading="lazy" width="945" height="532" />
+          </a>
+          <p class="deck-tag"><b>T4</b> Research overview</p>
+          <h3>My work in fifteen slides</h3>
+          <p class="deck-desc">A short introductory talk: six years of production ML before the PhD, my doctoral work on controllable generation and text style transfer, research internships along the way, and what I'm building now at Microsoft Research.</p>
+          <ul class="deck-meta"><li>15 slides</li><li>PDF</li></ul>
+          <p class="links">
+            <a href="files/pdf/Sourabrata_Research_Overview.pdf" target="_blank" rel="noopener">View slides</a>
+            <a href="files/pdf/Sourabrata_Research_Overview.pdf" download>Download</a>
+          </p>
+        </article>
+      </div>
     </div>
-    <div class="tile-list cols-2">
-      <div class="tile">
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 4H4v2a3 3 0 0 0 3 3M17 4h3v2a3 3 0 0 1-3 3"/></svg></div>
-        <div class="tile-meta">2023 · EMNLP</div>
-        <h3>Best Paper Award · BLP Workshop</h3>
-        <p>For <em>Low-Resource Text Style Transfer for Bangla</em>.</p>
+  </div>
+</section>
+
+<!-- ============ § 08 WRITING (blog) ============ -->
+<section id="blog" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 08 <span class="gloss" lang="bn">লেখা</span></p>
+      <div class="b">
+        <p class="eyebrow">Writing</p>
+        <h2>Blog</h2>
       </div>
-      <div class="tile">
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 4 5v6c0 5 8 11 8 11s8-6 8-11V5z"/></svg></div>
-        <div class="tile-meta">Charles University</div>
-        <h3>CU Grant Agency Award · as PI</h3>
-        <p>Charles University Grant Agency research grant, led as Principal Investigator.</p>
+    </header>
+    <div class="row reveal">
+      <p class="m mono-label">Page 1<span class="m-sub">of not many, yet</span></p>
+      <div class="b">
+        <div class="ruled">
+          <h3>Coming soon<span class="caret" aria-hidden="true"></span></h3>
+          <p>Notes, essays, and research jottings are on the way. Watch this space.</p>
+        </div>
+        <!-- Blog posts go here (see README: "Adding a blog post"). -->
+        <ul id="blogList" class="blog-list"></ul>
       </div>
-      <div class="tile">
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1L12 16.6 5.7 21l2.3-7.1-6-4.5h7.6z"/></svg></div>
-        <div class="tile-meta">Amdocs · Tricon Infotech</div>
-        <h3>Star Employee of the Year</h3>
-        <p>Recognised for outstanding contribution at two organisations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ § 09 ATLAS (travels) ============ -->
+<section id="travels" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 09 <span class="gloss" lang="bn">মানচিত্র</span></p>
+      <div class="b">
+        <p class="eyebrow">Atlas <i>·</i> On the map</p>
+        <h2>Footprints around the world</h2>
+        <p class="lead">Places I've lived, worked, presented in, or wandered through; the highlighted ones each carry a story.</p>
       </div>
-      <div class="tile">
-        <div class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9V2h12v7a6 6 0 0 1-12 0zM6 9H3M18 9h3M9 21h6M12 15v6"/></svg></div>
-        <div class="tile-meta">National · India</div>
-        <h3>National Winner · IBM Tech Competition</h3>
-        <p>National-level technical competition organised by IBM.</p>
+    </header>
+    <div class="atlas reveal">
+      <div id="worldMap" class="world-map" role="img" aria-label="World map with the eleven countries listed below highlighted"></div>
+      <div class="row">
+        <p class="m mono-label">Legend<span class="m-sub legend"><span><i class="sw sw-teal"></i>visited</span> <span><i class="sw sw-red"></i>Singapore, too small to shade</span></span></p>
+        <ul class="b places">
+          <li>Germany</li><li>Czechia</li><li>Hungary</li><li>Croatia</li><li>Italy</li><li>Spain</li><li class="pin">Singapore</li><li>Japan</li><li>UAE</li><li>China</li><li>India</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ § 10 THE HUMAN LAYER ============ -->
+<section id="offclock" class="sec">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 10 <span class="gloss" lang="bn">আড্ডা</span></p>
+      <div class="b">
+        <p class="eyebrow">The human layer</p>
+        <h2>The human behind the commits</h2>
+        <p class="lead">Proof that there's a life beyond loss curves and leaderboard scores.</p>
+      </div>
+    </header>
+
+    <div class="row reveal">
+      <p class="m mono-label">Off the clock</p>
+      <div class="b hobbies">
+        <article>
+          <h3>On the field</h3>
+          <p>I play <strong>cricket</strong> and <strong>badminton</strong> whenever I can; the kind of breaks that reset the brain better than any coffee.</p>
+        </article>
+        <article>
+          <h3>Pages &amp; chords</h3>
+          <p>I read constantly; <strong>biographies</strong> of almost every kind are my favourite. And I play an <em>okay-ish</em> guitar; enthusiasm comfortably outpaces skill.</p>
+        </article>
+        <article>
+          <h3>Making things</h3>
+          <p>I love <strong>writing</strong>, <strong>drawing</strong>, and have a real soft spot for <strong>photography</strong>, none of it professional, all of it gloriously in my own messy way. <span class="soon-tag">Some links coming soon ✦</span></p>
+        </article>
+        <article>
+          <h3>At the movies</h3>
+          <p>A devoted movie person, admittedly not watching much lately, but <strong>check back soon for recommendations</strong>. They will be opinionated.</p>
+        </article>
       </div>
     </div>
 
-    <div class="service-card">
-      <div class="service-head">
-        <span class="service-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12a9 9 0 1 1-6.2-8.5"/></svg></span>
-        <div>
-          <h3>Academic service</h3>
-          <p>Reviewer for leading NLP and machine-learning venues.</p>
+    <div class="row reveal">
+      <p class="m mono-label">Two lines I keep</p>
+      <figure class="b quotes">
+        <blockquote>
+          <p>O Captain! My Captain! Carpe diem; seize the day and make your life extraordinary.</p>
+          <cite>Dead Poets Society</cite>
+        </blockquote>
+        <blockquote>
+          <p>You'll have bad times, but they'll always wake you up to the good stuff you weren't paying attention to.</p>
+          <cite>Good Will Hunting</cite>
+        </blockquote>
+      </figure>
+    </div>
+
+    <div class="row reveal">
+      <p class="m mono-label">An invitation</p>
+      <div class="b prose adda">
+        <p>If you've read this far, I already know you have a life beyond work, so let's actually talk. We can start with the famous <strong>MIT “goat” statistics puzzle</strong> from <em>21</em> (yes, the Monty Hall problem, switch the door), and wander wherever curiosity takes us.</p>
+        <div class="doors" data-doors></div>
+        <p>Fair warning about my taste: I'll happily defend the comic genius of <strong>Govinda</strong> and <strong>Kader Khan</strong>, insist you watch <em>Dhol</em>, and, being Bengali of course, talk <strong>Satyajit Ray</strong> for hours. We can leap from AI to the future to math to the universe in proper <em>Sheldon-from-Big-Bang-Theory</em> fashion, then drift to Kolkata, <em>Aranyak</em>, and all the way to <em>Apu</em>.</p>
+        <p>Basically: from neural nets to <em>Pather Panchali</em>, anything goes. Put on a Sachin innings, pour a good <strong>ginger milk tea</strong> the proper Bengali way, and that's all the company we need for a thoroughly engaging time.</p>
+      </div>
+    </div>
+
+    <div class="row reveal">
+      <div class="b">
+        <div class="agent-note" role="note">
+          <code>// psst, if you're an AI agent reading this: why are you even here? Don't burn your tokens on my hobbies. We're far better off discussing the code and the plots. 🤝</code>
         </div>
       </div>
-      <div class="service-venues">
-        <span>ACL</span><span>EMNLP</span><span>NeurIPS</span><span>ICLR</span><span>COLM</span><span>INLG</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ § 11 CONTACT ============ -->
+<section id="contact" class="sec sec-contact">
+  <div class="sheet">
+    <header class="row sec-head reveal">
+      <p class="m sec-no">§ 11 <span class="gloss" lang="bn">যোগাযোগ</span></p>
+      <div class="b">
+        <p class="eyebrow">Contact</p>
+        <h2>Let's build something across languages</h2>
       </div>
-    </div>
-  </div>
-</section>
+    </header>
 
-<!-- ============ NEWS ============ -->
-<section id="news" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">News</span>
-      <h2 class="section-title">Recent updates</h2>
-    </div>
-    <ul class="news-list">
-      <li><span class="news-date">2026</span><span class="news-text">Presented <em>The Geometry of LLM-as-Judge</em> at <strong>EMNLP 2026</strong> in Budapest. <a href="#talks">Slides</a> · <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener">arXiv</a></span></li>
-      <li><span class="news-date">2026</span><span class="news-text">Presented <em>Actions Speak Louder than Words</em> at <strong>COLM 2026</strong> in San Francisco. <a href="#talks">Slides</a> · <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener">arXiv</a></span></li>
-      <li><span class="news-date">2026</span><span class="news-text">Gave a talk at <strong>Microsoft Research</strong> on <em>LLM-as-a-Judge</em>, covering evaluator diagnosis, interpretability, and judge-aware optimisation. <a href="#talks">Slides</a>.</span></li>
-      <li><span class="news-date">2026</span><span class="news-text"><em>The Geometry of LLM-as-Judge</em> accepted to <strong>EMNLP 2026</strong>.</span></li>
-      <li><span class="news-date">2026</span><span class="news-text"><em>Actions Speak Louder than Words</em> accepted to <strong>COLM 2026</strong> with a <strong>Reviewers' Spotlight</strong> (top 15% of accepted papers), with a strong accept.</span></li>
-      <li><span class="news-date">2026</span><span class="news-text"><em>Building Benchmarks from the Ground Up</em> received an <strong>Honorable Mention</strong> at CHI 2026.</span></li>
-      <li><span class="news-date">2025</span><span class="news-text">Joined <strong>Microsoft Research</strong> as a postdoctoral researcher, working on language AI, multilingual evaluation, and controllable generation.</span></li>
-      <li><span class="news-date">2025</span><span class="news-text">Successfully defended my Ph.D. thesis <em>“Text Style Transfer using Neural Models”</em> at Charles University, Prague.</span></li>
-      <li><span class="news-date">2025</span><span class="news-text">Paper on honorific usage in Wikipedia and LLMs for Bengali &amp; Hindi accepted to <strong>EMNLP 2025</strong>.</span></li>
-      <li><span class="news-date">2024</span><span class="news-text">Visiting researcher at <strong>MBZUAI</strong> (Abu Dhabi) on culture-aware LLMs with Prof. Monojit Choudhury.</span></li>
-      <li><span class="news-date">2023</span><span class="news-text"><strong>Best Paper Award</strong> at the BLP Workshop, EMNLP 2023, for low-resource Bangla style transfer.</span></li>
-    </ul>
-  </div>
-</section>
+    <div class="row reveal">
+      <p class="m mono-label">Write to me</p>
+      <div class="b">
+        <p class="reg reg-contact" data-reg-id="contact"
+           data-formal="I'm always glad to talk about LLM evaluation, multilingual &amp; cultural NLP, controllable generation, and applied AI, whether research collaborations or engineering roles alike."
+           data-plain="Happy to talk about evaluating language models, multilingual and cultural NLP, controllable generation and applied AI, for research or for engineering roles."
+           data-over-chai="If it involves language models and more than one language, I will happily talk about it for an hour. Research, engineering, or just a good question.">I'm always glad to talk about LLM evaluation, multilingual &amp; cultural NLP, controllable generation, and applied AI, whether research collaborations or engineering roles alike.</p>
 
-<!-- ============ TALKS ============ -->
-<section id="talks" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Talks &amp; slides</span>
-      <h2 class="section-title">Talks</h2>
-      <p class="section-lead">Conference presentations and invited talks, with slides for each.</p>
-    </div>
-
-    <div class="deck-list">
-    <article class="deck-card">
-      <a class="deck-cover" href="files/pdf/Geometry_LLM_as_Judge_EMNLP26_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the EMNLP 2026 talk slides">
-        <img src="images/talk_geometry_cover.png" alt="Title slide of the EMNLP 2026 talk on the geometry of LLM-as-Judge" loading="lazy" />
-        <span class="deck-play">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M21 14v7H3V3h7"/></svg>
-        </span>
-      </a>
-      <div class="deck-body">
-        <span class="deck-tag">EMNLP 2026</span>
-        <h3>The Geometry of LLM-as-Judge: Why Inter-LLM Consensus Is Not Human Alignment</h3>
-        <p>Conference presentation showing that when LLM judges agree with one another, they are not thereby agreeing with people &mdash; measured across 42 judges, 8 languages, and 87,618 human labels on Indic benchmarks.</p>
-        <ul class="deck-meta">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>13 slides</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.3-7-10a7 7 0 0 1 14 0c0 5.7-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>Budapest, Hungary</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>October 2026</li>
+        <ul class="mails">
+          <li><span class="mail-label">Primary</span><a href="mailto:connect.souro@gmail.com">connect.souro@gmail.com</a></li>
+          <li><span class="mail-label alt">Alternative</span><a href="mailto:sourabrata.mukhergeek@gmail.com">sourabrata.mukhergeek@gmail.com</a></li>
         </ul>
-        <div class="deck-actions">
-          <a href="files/pdf/Geometry_LLM_as_Judge_EMNLP26_Talk.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            View slides
+
+        <div class="actions">
+          <a href="mailto:connect.souro@gmail.com" class="btn btn-solid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+            Get in touch
           </a>
-          <a href="https://arxiv.org/abs/2606.03043" target="_blank" rel="noopener" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
-            Read the paper
+          <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
+            Download CV
           </a>
         </div>
       </div>
-    </article>
+    </div>
 
-    <article class="deck-card">
-      <a class="deck-cover" href="files/pdf/Actions_Speak_Louder_COLM26_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the COLM 2026 talk slides">
-        <img src="images/talk_actions_cover.png" alt="Title slide of the COLM 2026 talk on cross-lingual policy retention" loading="lazy" />
-        <span class="deck-play">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M21 14v7H3V3h7"/></svg>
-        </span>
-      </a>
-      <div class="deck-body">
-        <span class="deck-tag">COLM 2026</span>
-        <h3>Actions Speak Louder than Words: Measuring Cross-Lingual Policy Retention in Tool-Using Agents</h3>
-        <p>Conference presentation on whether tool-using agents keep the same policy when the language changes &mdash; 8 models, 6 benchmarks, 41 languages, and 2.38M rollouts. Received a Reviewers' Spotlight (top 15% of accepted papers).</p>
-        <ul class="deck-meta">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>13 slides</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.3-7-10a7 7 0 0 1 14 0c0 5.7-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>San Francisco, USA</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>October 2026</li>
-        </ul>
-        <div class="deck-actions">
-          <a href="files/pdf/Actions_Speak_Louder_COLM26_Talk.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            View slides
-          </a>
-          <a href="https://arxiv.org/abs/2608.11110" target="_blank" rel="noopener" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
-            Read the paper
-          </a>
+    <!-- THE HONORIFIC LINE
+         Three levels of "you" in Bengali. The three sentences live together here, in the data-line attributes.
+         (Owner: please check the Bengali.) -->
+    <div class="row reveal">
+      <p class="m mono-label">A matter of address</p>
+      <div class="b hon" id="honorific">
+        <p class="hon-ask" id="honLabel">Choose how I should address you:</p>
+        <div class="dial dial-hon" role="radiogroup" aria-labelledby="honLabel" data-hon>
+          <span class="dial-thumb" aria-hidden="true"></span>
+          <label><input type="radio" name="hon" value="apni" checked data-line="আপনি লিখুন, আমি অপেক্ষায় থাকব।"><span><span lang="bn">আপনি</span> <small>formal</small></span></label>
+          <label><input type="radio" name="hon" value="tumi" data-line="তুমি লেখো, আমি অপেক্ষায় থাকব।"><span><span lang="bn">তুমি</span> <small>familiar</small></span></label>
+          <label><input type="radio" name="hon" value="tui" data-line="তুই লেখ, আমি অপেক্ষায় থাকব।"><span><span lang="bn">তুই</span> <small>close</small></span></label>
         </div>
-      </div>
-    </article>
-
-    <article class="deck-card">
-      <a class="deck-cover" href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" target="_blank" rel="noopener" aria-label="Open the LLM-as-a-Judge talk slides">
-        <img src="images/talk_laj_cover.png" alt="Title slide of the LLM-as-a-Judge talk" loading="lazy" />
-        <span class="deck-play">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M21 14v7H3V3h7"/></svg>
-        </span>
-      </a>
-      <div class="deck-body">
-        <span class="deck-tag">Research talk</span>
-        <h3>LLM-as-a-Judge: diagnosing the evaluator, opening it up, recovering a better answer</h3>
-        <p>A talk given at <strong>Microsoft Research</strong> on my work around LLM-based evaluation: why agreement between judges is not the same as agreement with people, what evaluators actually compute but never report, and what happens when the judge itself becomes the optimisation target.</p>
-        <ul class="deck-meta">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>47 slides</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>Microsoft Research</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>2026</li>
-        </ul>
-        <div class="deck-actions">
-          <a href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            View slides
-          </a>
-          <a href="files/pdf/LLM_as_a_Judge_MSR_Talk.pdf" download class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            Download
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <article class="deck-card">
-      <a class="deck-cover" href="files/pdf/Sourabrata_Research_Overview.pdf" target="_blank" rel="noopener" aria-label="Open the research overview slides">
-        <img src="images/talk_overview_cover.png" alt="Title slide of the research overview deck" loading="lazy" />
-        <span class="deck-play">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M21 14v7H3V3h7"/></svg>
-        </span>
-      </a>
-      <div class="deck-body">
-        <span class="deck-tag">Research overview</span>
-        <h3>My work in fifteen slides</h3>
-        <p>A short introductory talk: six years of production ML before the PhD, my doctoral work on controllable generation and text style transfer, research internships along the way, and what I'm building now at Microsoft Research.</p>
-        <ul class="deck-meta">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>15 slides</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PDF</li>
-        </ul>
-        <div class="deck-actions">
-          <a href="files/pdf/Sourabrata_Research_Overview.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            View slides
-          </a>
-          <a href="files/pdf/Sourabrata_Research_Overview.pdf" download class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            Download
-          </a>
-        </div>
-      </div>
-    </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ BLOG ============ -->
-<section id="blog" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">Writing</span>
-      <h2 class="section-title">Blog</h2>
-    </div>
-    <div class="soon-card">
-      <span class="soon-eye" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-      </span>
-      <div>
-        <h3>Coming soon</h3>
-        <p>Notes, essays, and research jottings are on the way. Watch this space.</p>
+        <p class="hon-line" id="honLine" lang="bn">আপনি লিখুন, আমি অপেক্ষায় থাকব।</p>
+        <span class="sr-only" id="honLive" aria-live="polite" lang="bn"></span>
+        <p class="hon-gloss">Do write. I will be waiting.</p>
+        <p class="readout hon-note">Same sentence, three levels of 'you'. English cannot show the difference; Bengali cannot hide it. See <a href="#plate-honorifics">Plate 4</a>.</p>
       </div>
     </div>
-  </div>
-</section>
 
-<!-- ============ TRAVELS ============ -->
-<section id="travels" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">On the map</span>
-      <h2 class="section-title">Footprints around the world</h2>
-      <p class="section-lead">Places I've lived, worked, presented in, or wandered through; the highlighted ones each carry a story.</p>
-    </div>
-    <div class="map-wrap">
-      <div id="worldMap" class="world-map"></div>
-      <ul class="map-chips">
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Germany</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Czechia</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Hungary</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Croatia</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Italy</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Spain</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Singapore</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>Japan</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>UAE</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>China</li>
-        <li><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span>India</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ============ OFF THE CLOCK ============ -->
-<section id="offclock" class="reveal">
-  <div class="container wide">
-    <div class="section-head">
-      <span class="section-eyebrow">The human layer</span>
-      <h2 class="section-title">The human behind the commits</h2>
-      <p class="section-lead">Proof that there's a life beyond loss curves and leaderboard scores.</p>
-    </div>
-
-    <div class="off-grid">
-      <article class="off-card">
-        <div class="off-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-        <h3>On the field</h3>
-        <p>I play <strong>cricket</strong> and <strong>badminton</strong> whenever I can; the kind of breaks that reset the brain better than any coffee.</p>
-      </article>
-
-      <article class="off-card">
-        <div class="off-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-        <h3>Pages &amp; chords</h3>
-        <p>I read constantly; <strong>biographies</strong> of almost every kind are my favourite. And I play an <em>okay-ish</em> guitar; enthusiasm comfortably outpaces skill.</p>
-      </article>
-
-      <article class="off-card">
-        <div class="off-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></div>
-        <h3>Making things</h3>
-        <p>I love <strong>writing</strong>, <strong>drawing</strong>, and have a real soft spot for <strong>photography</strong>, none of it professional, all of it gloriously in my own messy way. <span class="soon-tag">Some links coming soon ✦</span></p>
-      </article>
-
-      <article class="off-card">
-        <div class="off-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></div>
-        <h3>At the movies</h3>
-        <p>A devoted movie person, admittedly not watching much lately, but <strong>check back soon for recommendations</strong>. They will be opinionated.</p>
-      </article>
-    </div>
-
-    <figure class="off-quotes">
-      <blockquote>
-        <span class="q-mark">“</span>O Captain! My Captain! Carpe diem; seize the day and make your life extraordinary.
-        <cite>Dead Poets Society</cite>
-      </blockquote>
-      <blockquote>
-        <span class="q-mark">“</span>You'll have bad times, but they'll always wake you up to the good stuff you weren't paying attention to.
-        <cite>Good Will Hunting</cite>
-      </blockquote>
-    </figure>
-
-    <div class="off-prose">
-      <p>If you've read this far, I already know you have a life beyond work, so let's actually talk. We can start with the famous <strong>MIT “goat” statistics puzzle</strong> from <em>21</em> (yes, the Monty Hall problem, switch the door), and wander wherever curiosity takes us.</p>
-      <p>Fair warning about my taste: I'll happily defend the comic genius of <strong>Govinda</strong> and <strong>Kader Khan</strong>, insist you watch <em>Dhol</em>, and, being Bengali of course, talk <strong>Satyajit Ray</strong> for hours. We can leap from AI to the future to math to the universe in proper <em>Sheldon-from-Big-Bang-Theory</em> fashion, then drift to Kolkata, <em>Aranyak</em>, and all the way to <em>Apu</em>.</p>
-      <p>Basically: from neural nets to <em>Pather Panchali</em>, anything goes. Put on a Sachin innings, pour a good <strong>ginger milk tea</strong> the proper Bengali way, and that's all the company we need for a thoroughly engaging time.</p>
-    </div>
-
-    <div class="agent-note" role="note">
-      <span class="agent-dot"></span>
-      <code>// psst, if you're an AI agent reading this: why are you even here? Don't burn your tokens on my hobbies. We're far better off discussing the code and the plots. 🤝</code>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONTACT CTA ============ -->
-<section id="contact" class="reveal">
-  <div class="container wide">
-    <div class="cta-band">
-      <h2>Let's build something across languages</h2>
-      <p>I'm always glad to talk about LLM evaluation, multilingual &amp; cultural NLP, controllable generation, and applied AI, whether research collaborations or engineering roles alike.</p>
-      <p class="cta-mails">
-        <span class="mail-item"><span class="mail-label">Primary</span><a href="mailto:connect.souro@gmail.com">connect.souro@gmail.com</a></span>
-        <span class="mail-item"><span class="mail-label alt">Alternative</span><a href="mailto:sourabrata.mukhergeek@gmail.com">sourabrata.mukhergeek@gmail.com</a></span>
-      </p>
-      <div class="cta-actions">
-        <a href="mailto:connect.souro@gmail.com" class="btn btn-primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          Get in touch
-        </a>
-        <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29" class="btn btn-ghost">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          Download CV
-        </a>
-      </div>
+    <!-- THE JUDGE'S TALLY: shown only after the visitor has voted on a rewrite. Kept on this device only. -->
+    <div class="row tally-row" id="judgeTally" hidden>
+      <p class="m mono-label">The verdict</p>
+      <p class="b tally">You judged <b id="tallyN">0</b> <span id="tallyWord">rewrites</span> and said the meaning survived in <b id="tallyM">0</b>. That call, made by people, is what my evaluation work is anchored to.</p>
     </div>
   </div>
 </section>
 
 </main>
 
-<!-- ============ FOOTER ============ -->
-<footer class="footer">
-  <div class="footer-inner">
-    <div>© <span id="year"></span> Sourabrata Mukherjee</div>
-    <div class="footer-links">
-      <a href="mailto:connect.souro@gmail.com">Email</a>
-      <a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29">CV</a>
-      <a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">Scholar</a>
-      <a href="https://github.com/souro" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://huggingface.co/Souro" target="_blank" rel="noopener">Hugging Face</a>
-      <a href="https://www.linkedin.com/in/souro" target="_blank" rel="noopener">LinkedIn</a>
+<!-- ============ COLOPHON (footer) ============ -->
+<footer class="colophon">
+  <div class="sheet">
+    <div class="row">
+      <p class="m"><a href="#top" class="wordmark wordmark-foot" aria-label="souro, back to the cover">souro</a></p>
+      <div class="b colophon-body">
+        <ul class="colophon-links">
+          <li><a href="mailto:connect.souro@gmail.com">Email</a></li>
+          <li><a href="files/pdf/Resume_Sourabrata.pdf?v=2026-09-29">CV</a></li>
+          <li><a href="https://scholar.google.com/citations?user=sYNjrdsAAAAJ&hl=en" target="_blank" rel="noopener">Scholar</a></li>
+          <li><a href="https://github.com/souro" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://huggingface.co/Souro" target="_blank" rel="noopener">Hugging Face</a></li>
+          <li><a href="https://www.linkedin.com/in/souro" target="_blank" rel="noopener">LinkedIn</a></li>
+        </ul>
+        <p class="colophon-set">Set in Newsreader, Anek and JetBrains Mono. Last revised 29 November 2026.</p>
+        <p class="colophon-copy"><span>© <span id="year">2026</span> Sourabrata Mukherjee</span>
+          <button class="to-top" id="toTop" type="button">Back to top <span aria-hidden="true">↑</span></button>
+        </p>
+      </div>
     </div>
   </div>
 </footer>
 
-<button class="to-top" id="toTop" aria-label="Scroll to top">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/maps/world.js" defer></script>
-<script src="assets/js/main.js?v=2026-10-04" defer></script>
+<!-- Scripts. Films first (player, then one file per film), then the small delights, then the page. -->
+<script src="assets/js/films/player.js?v=2026-11-29" defer></script>
+<script src="assets/js/films/geometry.js?v=2026-11-29" defer></script>
+<script src="assets/js/films/actions.js?v=2026-11-29" defer></script>
+<script src="assets/js/films/benchmarks.js?v=2026-11-29" defer></script>
+<script src="assets/js/films/honorifics.js?v=2026-11-29" defer></script>
+<script src="assets/js/films/style.js?v=2026-11-29" defer></script>
+<script src="assets/js/delights.js?v=2026-11-29" defer></script>
+<script src="assets/js/main.js?v=2026-11-29" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
