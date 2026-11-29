@@ -1005,3 +1005,6 @@ html:not(.js) .theme-toggle, html:not(.js) .chai, html:not(.js) .nav-menu-btn, h
   a { color: inherit; text-decoration: none; }
   .voices { background: none; }
 }
+
+/* a promotion arrow inside a role title: clear space on both sides */
+.role-arrow { display: inline-block; margin-inline: .4em; letter-spacing: 0; }
