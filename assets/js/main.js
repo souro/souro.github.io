@@ -521,7 +521,7 @@
     var section = doc.getElementById("travels");
     if (!mapEl || !section) return;
     var CDN = "https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/";
-    var visited = ["DE", "CZ", "HU", "HR", "IT", "ES", "JP", "AE", "CN", "IN"];
+    var visited = ["DE", "CZ", "SK", "HU", "HR", "IT", "ES", "JP", "AE", "CN", "IN", "US"];
     /* Singapore is too small to exist as a region, so it gets a marker instead */
     var markers = [{ name: "Singapore", coords: [1.35, 103.82] }];
     var mapInstance = null, started = false;
